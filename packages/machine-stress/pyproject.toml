@@ -1,0 +1,24 @@
+[project]
+# The distribution name carries the org prefix (it was never published); the command stays `machine-stress`.
+name = "evocaslab-machine-stress"
+version = "0.1.0"
+description = "CPU and GPU stress test with power and temperature sampling"
+readme = "README.md"
+requires-python = ">=3.14.7"
+dependencies = [
+    # The JSON-lines records (samples.jsonl, runs.jsonl) are pydantic models: the schema is the public contract
+    "pydantic>=2.13.5",
+    # CLI app framework
+    "typer>=0.27.2",
+]
+
+[project.scripts]
+machine-stress = "machine_stress.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# The import name stays `machine_stress`; the distribution name has the org prefix.
+module-name = "machine_stress"

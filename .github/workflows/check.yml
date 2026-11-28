@@ -1,0 +1,33 @@
+# The gate on every push and pull request: the prek hooks on all files and the tests (`just q-check`).
+# Runs on a GitHub-hosted runner only. The job name `gate` is the required status check on `main`.
+# Actions are pinned by full commit SHA (Dependabot updates the pin and the version comment together).
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The gate diffs against origin/main.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: uv sync --all-packages --all-groups
+      - run: uv run just q-check
+      # Fixers must not change anything in CI: a diff means someone skipped the hooks.
+      - run: git diff --exit-code

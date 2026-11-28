@@ -1,0 +1,39 @@
+# Brand source of truth for machine-stress. Checked with `brandforge check .` (nothing is built yet).
+# Prose: ../docs/brand.md. The display name lives only here (`name`).
+schema: 1
+languages:
+  - {code: en, label: EN, name: English}
+default_language: en
+name:
+  en: machine-stress
+tagline:
+  en: "Load it, measure it, stop in time."
+mission:
+  en: "Put a CPU or GPU under full load and record its power and temperature, with limits that stop the run."
+vision:
+  en: "Knowing what a machine draws and how hot it gets under load is one safe command, with readings other tools can trust."
+roles:
+  paper:      {light: "#FFFFFF", dark: "#1A0F0D", meaning: {en: Page background}}
+  ink:        {light: "#22140F", dark: "#F2E6E2", meaning: {en: Body text and the mark}}
+  muted:      {light: "#5E4A44", dark: "#BFA9A2", meaning: {en: Secondary text}}
+  primary:    {light: "#B23A1E", dark: "#F08A6C", meaning: {en: "The one accent: links and the mark's dot"}}
+  on-primary: {light: "#FFFFFF", dark: "#1A0F0D", meaning: {en: Text on the accent}}
+  focus:      {light: "#22140F", dark: "#F2E6E2", meaning: {en: Keyboard focus ring}}
+pairs:
+  - {fg: ink, bg: paper, kind: text, level: aaa, use: Body text}
+  - {fg: muted, bg: paper, kind: text, level: aa, use: Secondary text}
+  - {fg: primary, bg: paper, kind: text, level: aa, use: Links}
+  - {fg: on-primary, bg: primary, kind: text, level: aa, use: Label on the accent}
+  - {fg: focus, bg: paper, kind: ui, level: aa, use: Focus ring}
+fonts:
+  mono:
+    family: JetBrains Mono
+    fallback: [ui-monospace, SFMono-Regular, Menlo, Consolas, monospace]
+    license: OFL-1.1
+    note: The name and code samples; the project is a developer tool.
+assets:
+  - {id: mark, form: mark, path: masters/mark.svg, label: {en: Mark}}
+  - {id: small-mark, form: small-mark, path: masters/small-mark.svg, label: {en: Small mark (16 to 24 px)}}
+legal:
+  owner: evocaslab
+  artwork_license: CC-BY-4.0
