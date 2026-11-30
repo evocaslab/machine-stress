@@ -1,5 +1,7 @@
 # The gate on every push and pull request: the prek hooks on all files and the tests (`just q-check`).
-# Runs on a GitHub-hosted runner only. The job name `gate` is the required status check on `main`.
+# Runner: the repository variable RUNNER (a JSON label list, e.g. ["self-hosted","hq-ci"], HQ's ephemeral private
+# runners) when set, else GitHub-hosted ubuntu-latest (HQ practices/github-actions-runners.md); unset RUNNER before the
+# repository goes public. The job name `gate` is the required status check on `main`.
 # Actions are pinned by full commit SHA (Dependabot updates the pin and the version comment together).
 name: check
 
@@ -16,7 +18,7 @@ concurrency:
 
 jobs:
   gate:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 15
     permissions:
       contents: read
