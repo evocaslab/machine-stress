@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://docs.evocaslab.com/machine-stress/">
+<title>machine-stress</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem}pre{overflow:auto}</style>
+</head>
+<body>
+<h1>machine-stress</h1>
+<p>Load it, measure it, stop in time. A CPU and GPU stress test for Linux that records power and temperature, with limits
+that stop the run.</p>
+<pre>uv sync
+uv run machine-stress sample
+uv run machine-stress cpu --seconds 30</pre>
+<p>Readings go to two JSON-lines files, <code>samples.jsonl</code> and <code>runs.jsonl</code>, a versioned public
+contract. A source that cannot be read says why; it is never a zero. A temperature at the limit refuses a run, and
+reaching it stops one.</p>
+<p><a href="https://github.com/evocaslab/machine-stress">Source, README and the output format on GitHub</a></p>
+</body>
+</html>

@@ -33,6 +33,8 @@ dev = [
     "prek>=0.5.3",
     # Main linter/formatter
     "ruff>=0.17.1",
+    # Layer rules of ARCHITECTURE.md (`just q-boundaries`, also a dossier check)
+    "import-linter>=2.12",
     # [linting]-[END]
     #
     # [task]-[BEGIN]
@@ -170,6 +172,30 @@ runtime-evaluated-decorators = [
     "pydantic.validate_call",
     "app.command",
 ]
+
+[tool.importlinter]
+root_package = "machine_stress"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "pure modules do no I/O (ARCHITECTURE.md invariants): counters, schema and safety import no I/O module"
+type = "forbidden"
+source_modules = ["machine_stress.counters", "machine_stress.schema", "machine_stress.safety"]
+forbidden_modules = [
+    "machine_stress.cli",
+    "machine_stress.run",
+    "machine_stress.store",
+    "machine_stress.lock",
+    "machine_stress.sampler",
+    "machine_stress.sources",
+    "machine_stress.engines",
+    "subprocess",
+    "socket",
+    "os",
+    "typer",
+]
+# Direct imports only: safety uses stats, which reads a constant from the sampler.
+allow_indirect_imports = true
 
 [tool.basedpyright]
 extraPaths = ["scripts/docs"]
