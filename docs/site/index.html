@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>machine-stress</title>
+<meta name="description" content="CPU and GPU stress test for Linux that records power and temperature, with limits that stop the run.">
+<link rel="canonical" href="https://docs.evocaslab.com/machine-stress/">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>machine-stress</h1>
+<p>A CPU and GPU stress test for Linux that measures power and temperature while it runs. Temperature limits refuse
+to start a run and stop one that gets too hot; Ctrl-C stops the load and the partial run is still reported.</p>
+
+<h2>Try it</h2>
+<pre><code>uv sync
+uv run machine-stress sample            # every sensor once
+uv run machine-stress check all         # would a run be allowed now?
+uv run machine-stress cpu --seconds 30  # load every CPU thread for 30 s</code></pre>
+
+<h2>What it records</h2>
+<p>A run prints min, average and max per source, the energy in Wh and the idle average, and appends it to
+<code>runs.jsonl</code>; <code>record</code> appends periodic readings to <code>samples.jsonl</code>. Both are JSON
+lines with a <code>schema_version</code>.</p>
+
+<p><a href="https://github.com/evocaslab/machine-stress">Source and README on GitHub</a></p>
+</main>
+</body>
+</html>

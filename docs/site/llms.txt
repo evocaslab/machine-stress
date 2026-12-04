@@ -1,0 +1,15 @@
+# machine-stress
+
+> CPU and GPU stress test for Linux that records power and temperature while it runs, with limits that stop the run. A small Typer CLI (Python 3.14, command `machine-stress`); also a plain sensor sampler with no load.
+
+Run it from a clone: `uv sync && uv run machine-stress sample`. Readings go to `samples.jsonl` and `runs.jsonl` (JSON lines, a versioned public contract).
+
+## Docs
+
+- [README](https://github.com/evocaslab/machine-stress/blob/main/README.md): quick start, commands, output format, limits
+- [ARCHITECTURE](https://github.com/evocaslab/machine-stress/blob/main/ARCHITECTURE.md): parts and the run flow
+- [User stories](https://github.com/evocaslab/machine-stress/blob/main/docs/user-stories.md)
+
+## Optional
+
+- [Security policy](https://github.com/evocaslab/machine-stress/blob/main/SECURITY.md)
