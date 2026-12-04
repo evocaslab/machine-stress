@@ -71,6 +71,16 @@ q-integrity base='':
 q-secrets:
     prek run gitleaks-history --hook-stage manual --all-files
 
+# Bulwark public-profile scan; needs `bulwark` on PATH and BULWARK_RULES (findings: fix them, or record the reason in the item)
+[group('quality')]
+q-bulwark:
+    bulwark scan static . --rules "${BULWARK_RULES:?set BULWARK_RULES to the bulwark rules directory}" --preset public --format result
+
+# Layer rules of ARCHITECTURE.md (import-linter, direct imports): the pure modules import no I/O module
+[group('quality')]
+q-boundaries:
+    uv run lint-imports
+
 # Check the justfile against the core recipe vocabulary and the shared files against the template (--update syncs them)
 [group('quality')]
 [positional-arguments]

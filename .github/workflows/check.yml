@@ -1,7 +1,8 @@
 # The gate on every push and pull request: the prek hooks on all files and the tests (`just q-check`).
-# Runner: the repository variable RUNNER (a JSON label list, e.g. ["self-hosted","hq-ci"], HQ's ephemeral private
-# runners) when set, else GitHub-hosted ubuntu-latest (HQ practices/github-actions-runners.md); unset RUNNER before the
-# repository goes public. The job name `gate` is the required status check on `main`.
+# Runs on GitHub-hosted ubuntu-latest only (HQ practices/github-actions-runners.md): lint, types, unit tests and the
+# build. The tests use fakes and canned sysfs trees, so no real stress load, GPU or sensor is needed here; a real run
+# is a manual step on a machine (`machine-stress cpu --seconds 30`). The job name `gate` is the required status check
+# on `main`.
 # Actions are pinned by full commit SHA (Dependabot updates the pin and the version comment together).
 name: check
 
@@ -18,7 +19,7 @@ concurrency:
 
 jobs:
   gate:
-    runs-on: ${{ vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
@@ -31,5 +32,7 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - run: uv sync --all-packages --all-groups
       - run: uv run just q-check
+      # The wheel and sdist build (the package is not published yet; this proves it builds).
+      - run: uv build --all-packages
       # Fixers must not change anything in CI: a diff means someone skipped the hooks.
       - run: git diff --exit-code

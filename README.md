@@ -107,6 +107,19 @@ them, so the shape is versioned (`schema_version: 1`; a field is added only with
 `energy_wh` is set only for power (`_w`) sources. The energy is that of the CPU package and the GPU board, not the
 power at the wall.
 
+## What it records and how it stops a run
+
+Every second a run reads each source (CPU package power from RAPL, hwmon and GPU temperatures, GPU power, frequencies,
+GPU throttle reasons) and appends one line to `samples.jsonl`; when the run ends, for any reason, one line with the
+min/avg/max and energy per source goes to `runs.jsonl`. It stops the load on the first of: the time is up
+(`completed`), Ctrl-C or SIGTERM (`interrupted`), a temperature at or above its limit, or a load process that died.
+A temperature that cannot be read refuses the run before it starts. An illustrative `runs.jsonl` line of a run that a
+limit stopped after 41 s of a 60 s request (exit code 3, fields shortened):
+
+```json
+{"schema_version": 1, "run_id": "3f0c9a1d52be", "mode": "cpu", "seconds": 41.0, "stopped_by": "hwmon.k10temp.Tctl_c 90.4 C >= limit 90.0 C", "exit_code": 3, "cpu_limit_c": 90.0, "summary": {"hwmon.k10temp.Tctl_c": {"unit": "C", "samples": 41, "minimum": 48.1, "average": 81.7, "maximum": 90.4}}}
+```
+
 ## CPU power needs a one-time maintainer step (RAPL)
 
 Without it the CPU temperature, the GPU power and everything else work, but `rapl.*.power_w` is `unavailable`, because
@@ -128,6 +141,8 @@ it must not skip.
 ```bash
 just q-fast    # fixers + quick checks while editing
 just q-check   # the full gate
+just q-boundaries  # the layer rules of ARCHITECTURE.md (import-linter)
+just q-bulwark     # the public-profile security scan (needs bulwark and BULWARK_RULES)
 ```
 
 Layout and boundaries: [ARCHITECTURE.md](ARCHITECTURE.md). Rules for agents: [AGENTS.md](AGENTS.md). Repo tooling, the
