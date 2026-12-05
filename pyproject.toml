@@ -32,7 +32,7 @@ dev = [
     # Pre-commit runner
     "prek>=0.5.12",
     # Main linter/formatter
-    "ruff>=0.17.1",
+    "ruff>=0.17.6",
     # Layer rules of ARCHITECTURE.md (`just q-boundaries`, also a dossier check)
     "import-linter>=2.12",
     # [linting]-[END]
