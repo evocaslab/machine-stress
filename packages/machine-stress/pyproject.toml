@@ -7,7 +7,7 @@ readme = "README.md"
 requires-python = ">=3.14.7"
 dependencies = [
     # The JSON-lines records (samples.jsonl, runs.jsonl) are pydantic models: the schema is the public contract
-    "pydantic>=2.13.5",
+    "pydantic>=2.14.4",
     # CLI app framework
     "typer>=0.27.2",
 ]
