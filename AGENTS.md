@@ -63,7 +63,10 @@ This file holds only what is specific to this repo; it wins where the two differ
 - Change repo files with the Edit and Write tools, never `cat >`, `sed -i` or a heredoc through Bash: the command guard
   denies them and every denial costs a turn. For a change in many files, Write a script and run it. Reasons:
   [practices/agent-instructions.md](https://github.com/evocaslab/hq/blob/main/practices/agent-instructions.md).
-- Conformance: edit-rule-present
+- Conformance: edit-rule-present, dev-flow
+- Development flow: this repo follows [HQ dev-flow](https://github.com/evocaslab/hq/blob/main/practices/dev-flow.md)
+  (kind: CLI tool, so the library path: no environments or deploy of its own, release by tag `vX.Y.Z` once wired). Its
+  path is the Atlas model `docs/architecture/dev-flow/`; change it with the hooks, recipes or workflows it describes.
 
 ## Gate integrity
 

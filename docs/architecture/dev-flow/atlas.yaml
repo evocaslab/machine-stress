@@ -1,0 +1,9 @@
+# machine-stress's path from commit to main as an Atlas model (HQ practices/dev-flow.md). Hand-written; change it
+# with the hooks, recipes or workflows it describes.
+format: atlas/0
+workspace: dev-flow
+title: "machine-stress dev flow: tiers and checks"
+sources:
+  - {repo: evocaslab/machine-stress, path: ., model: docs/architecture/dev-flow/}
+imports: []
+exports: []
