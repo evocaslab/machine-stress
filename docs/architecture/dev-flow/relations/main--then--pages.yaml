@@ -1,0 +1,4 @@
+id: main--then--pages
+from: main
+to: pages
+label: "deploy docs"

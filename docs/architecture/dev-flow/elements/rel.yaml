@@ -1,0 +1,6 @@
+id: rel
+kind: component
+name: "Release (not wired)"
+tags: [tier, final]
+lane: Release
+description: "No tag yet and no `just release` recipe or CHANGELOG.md. Present: just release-check, the unwired scripts/release/release.sh, and release.yml, which makes a GitHub release for a pushed v* tag. Item B-261206-release-recipe."
