@@ -1,0 +1,37 @@
+# T4, once a day on `main`: the full gate (`just q-check`), the whole-history secret scan and the package build.
+# A red run blocks the next release tag, never a landing.
+# GitHub-hosted ubuntu-latest only (public repo; HQ practices/github-actions-runners.md). The tests use fakes, so no
+# stress load runs here. Actions are pinned by full commit SHA; the token can only read.
+name: nightly
+
+on:
+  schedule:
+    - cron: "3 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - run: uv sync --all-packages --all-groups
+      - run: uv run just q-check
+      - run: uv run just q-secrets
+      - run: uv build --all-packages
+      # Fixers must not change anything in CI.
+      - run: git diff --exit-code

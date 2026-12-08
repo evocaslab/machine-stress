@@ -1,6 +1,6 @@
 id: t4
 kind: component
-name: "T4 periodic (partial)"
+name: "T4 nightly and periodic"
 tags: [tier]
 lane: Periodic
-description: "No scheduled workflow in the repo. Weekly: Dependabot and GitHub's CodeQL default setup. Monthly chores by hand (docs/CHORES.md: dependency audit); just q-secrets by hand."
+description: ".github/workflows/nightly.yml, daily on main (GitHub-hosted): just q-check, just q-secrets and the package build. Weekly: Dependabot and GitHub's CodeQL default setup. Monthly chores by hand (docs/CHORES.md: dependency audit)."
