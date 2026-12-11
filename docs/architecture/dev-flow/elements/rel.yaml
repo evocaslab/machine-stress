@@ -1,6 +1,6 @@
 id: rel
 kind: component
-name: "Release (not wired)"
+name: "Release"
 tags: [tier, final]
 lane: Release
-description: "No tag yet and no `just release` recipe or CHANGELOG.md. Present: just release-check, the unwired scripts/release/release.sh, and release.yml, which makes a GitHub release for a pushed v* tag. Item B-261206-release-recipe."
+description: "By hand on a green main: `just release <version> push` runs release-check, needs a recorded gate pass for the tree, builds the package as a dry run, needs a new docs/changelog/ entry and pushes the tag v<version>; release.yml then makes a GitHub release. Nothing goes to PyPI."

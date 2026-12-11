@@ -65,7 +65,7 @@ This file holds only what is specific to this repo; it wins where the two differ
   [practices/agent-instructions.md](https://github.com/evocaslab/hq/blob/main/practices/agent-instructions.md).
 - Conformance: edit-rule-present, dev-flow
 - Development flow: this repo follows [HQ dev-flow](https://github.com/evocaslab/hq/blob/main/practices/dev-flow.md)
-  (kind: CLI tool, so the library path: no environments or deploy of its own, release by tag `vX.Y.Z` once wired). Its
+  (kind: CLI tool, so the library path: no environments or deploy of its own, release by tag `vX.Y.Z` with `just release`). Its
   path is the Atlas model `docs/architecture/dev-flow/`; change it with the hooks, recipes or workflows it describes.
 - T0 commit: the prek commit hooks. T1 push: `just q-check`, advisory. T2 landing: `just q-check` on the branch merged
   with `origin/main`, run by the maintainer's ship command, which updates main. T3 after merge: `check.yml` and
@@ -124,7 +124,7 @@ git worktree add -b <type>/<short-name> .worktrees/<short-name> origin/main
 | `docs-` | `docs` | `docs.just` | backlog listing and check, maintainer questions |
 | `setup-` | `setup` | `setup.just` | machine setup, check, upgrade, uv pins |
 | `cc-` | `claude` | `claude.just` | Claude Code sessions in tmux, Remote Control autostart |
-| `release-` | `release` | `release.just` | release checks before tagging |
+| `release-` | `release` | `release.just` | release checks before tagging; `release` itself cuts the tag |
 
 A new area gets a new module, prefix and group, an `import` in `justfile`, and a row here. Scripts are
 bash 3.2 compatible (`set -euo pipefail`, usage header, executable bit); Python helpers are uv scripts
@@ -148,8 +148,9 @@ apply yet. Start from the stubs `docs/runbook.md` and `docs/incidents/`.
   the tag differs from the pyproject version, the tree is dirty or the tag exists (point it at the released
   package's pyproject); SemVer for packages; release notes from `docs/changelog/`; publishing and promoting to
   production are the maintainer's steps; a service keeps the previous release and pre-migration backup for rollback.
-- Versioning: `packages/machine-stress/` is `0.1.0`, a first cut that is not tagged or released yet. When it is,
-  tag it with `release-check`.
+- Versioning: the version is `packages/machine-stress/pyproject.toml`, tags are `vX.Y.Z`. Cut one on a green `main`
+  with `just release <version> push` (release-check, the gate pass record, a build dry run, a `docs/changelog/` entry
+  since the last tag, then the tag; `release.yml` makes the GitHub release). Nothing is published to PyPI.
 - The JSON-lines files (`samples.jsonl`, `runs.jsonl`) are a public contract that HQ's outpost reads: change their
   shape only with a `schema_version` bump, the README section and `tests/test_store.py` in the same commit.
 - Never run a real stress load in a test; tests use fakes and canned sysfs trees under `tmp_path`.

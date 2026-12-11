@@ -5,3 +5,9 @@
 [positional-arguments]
 release-check *args:
     scripts/release/check.sh "$@"
+
+# Cut a release on main: release-check, gate pass, build dry run, changelog, tag v<version>; `push` publishes it
+[group('release')]
+[positional-arguments]
+release *args:
+    scripts/release/release.sh "$@"
