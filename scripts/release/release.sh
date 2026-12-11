@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# Cut a release of a library repo: tag = manifest version, green gate, CHANGELOG section, annotated tag.
+# Cut a release: tag = manifest version, green gate, changelog entry, annotated tag.
 # (HQ practices/shared-libraries.md rule 4, releases-and-versions.md).
 # Usage: scripts/release/release.sh <version> [push]
-#   <version>  e.g. 1.2.0, no "v"; must equal the version in Cargo.toml / package.json
+#   <version>  e.g. 1.2.0, no "v"; must equal the version in Cargo.toml / package.json / pyproject.toml
 #   push       also push main and the tag to origin (without it the tag stays local)
-# Steps: release-check (clean main, tag free, tag = manifest), a recorded gate pass for this tree, a CHANGELOG.md
-# section "## [<version>]", the optional scripts/release/pre-tag.sh (the Rust variant runs cargo-semver-checks),
+# Steps: release-check (clean main, tag free, tag = manifest), a recorded gate pass for this tree, the changelog
+# (a CHANGELOG.md section "## [<version>]", or without that file an entry added to docs/changelog/ since the last
+# v* tag), the optional scripts/release/pre-tag.sh (checks that build or compare the package; no side effects),
 # then `git tag -a v<version>`. Tags are never moved or deleted: a bad release is superseded by the next patch.
 set -euo pipefail
 
 usage() {
-    sed -n '3,9s/^# \{0,1\}//p' "${0}" >&2
+    sed -n '4,11s/^# \{0,1\}//p' "${0}" >&2
     exit 2
 }
 
@@ -28,9 +29,23 @@ tag="v${version}"
 cd "$(git rev-parse --show-toplevel)"
 scripts/release/check.sh "${tag}"
 scripts/quality/gate.sh passed
-if ! grep -Eq "^## \[${version//./\\.}\]" CHANGELOG.md; then
-    echo "release: CHANGELOG.md has no '## [${version}]' section" >&2
-    exit 1
+if [[ -f CHANGELOG.md ]]; then
+    if ! grep -Eq "^## \[${version//./\\.}\]" CHANGELOG.md; then
+        echo "release: CHANGELOG.md has no '## [${version}]' section" >&2
+        exit 1
+    fi
+else
+    # One file per landed branch: before the first tag any entry counts.
+    last="$(git describe --tags --match 'v*' --abbrev=0 2>/dev/null || true)"
+    if [[ -n "${last}" ]]; then
+        entries="$(git diff --name-only --diff-filter=A "${last}" HEAD -- docs/changelog ':(exclude)docs/changelog/README.md')"
+    else
+        entries="$(git ls-files -- docs/changelog ':(exclude)docs/changelog/README.md')"
+    fi
+    if [[ -z "${entries}" ]]; then
+        echo "release: no CHANGELOG.md and no new docs/changelog/ entry${last:+ since ${last}}" >&2
+        exit 1
+    fi
 fi
 if [[ -x scripts/release/pre-tag.sh ]]; then
     scripts/release/pre-tag.sh "${version}"

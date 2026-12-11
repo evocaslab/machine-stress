@@ -36,7 +36,7 @@ One entry per failure, each with Symptom, Check, Fix, Verify.
 
 ## Release and rollback
 
-- Release: `just release-check`, then `<release steps>`.
+- Release: `just release <version> push` on a green `main` ("Operations" in [AGENTS.md](../AGENTS.md)).
 - Rollback: `<commands>`; if a migration ran, restore the backup first.
 
 ## Who to tell, and what never to do
