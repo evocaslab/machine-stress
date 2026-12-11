@@ -71,6 +71,11 @@ q-integrity base='':
 q-secrets:
     prek run gitleaks-history --hook-stage manual --all-files
 
+# Audit the locked dependencies against OSV (uv audit; needs network; nightly in CI)
+[group('quality')]
+q-audit:
+    uv audit --locked --preview-features audit-command
+
 # Bulwark public-profile scan; needs `bulwark` on PATH and BULWARK_RULES (findings: fix them, or record the reason in the item)
 [group('quality')]
 q-bulwark:
