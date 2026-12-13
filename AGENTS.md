@@ -153,3 +153,11 @@ apply yet. Start from the stubs `docs/runbook.md` and `docs/incidents/`.
 - The JSON-lines files (`samples.jsonl`, `runs.jsonl`) are a public contract that HQ's outpost reads: change their
   shape only with a `schema_version` bump, the README section and `tests/test_store.py` in the same commit.
 - Never run a real stress load in a test; tests use fakes and canned sysfs trees under `tmp_path`.
+
+## Tasks live in HQ
+
+This repo keeps no `docs/backlog/B-*.md` files: its tasks live in HQ's backlog (`backlog_repo.source = hub`,
+exported at `58b9de1dd1500a233d6647631f55c1ab39bafcd1`). Pick, claim, note, file and close them with the `hq` MCP (`backlog_next`,
+`backlog_file`, `backlog_done`) or `hq backlog`; the `no-backlog-files` hook refuses an item file. The old
+text of an item: `git show 58b9de1dd1500a233d6647631f55c1ab39bafcd1:docs/backlog/<id>.md`. Practice:
+[tasks-in-hq](https://github.com/evocaslab/hq/blob/main/practices/tasks-in-hq.md).
