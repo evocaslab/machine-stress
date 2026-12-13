@@ -1,0 +1,6 @@
+id: pages
+kind: component
+name: "Docs site"
+tags: [tier, final]
+lane: Main
+description: "GitHub Actions pages.yml: every push to main deploys docs/site/ to GitHub Pages."

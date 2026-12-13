@@ -19,3 +19,5 @@ parts:
     exempt: one maintainer; how to change the repo is in the README and AGENTS.md
   agents:
     present: [AGENTS.md, skills/machine-stress/SKILL.md]
+boundaries: # import-linter contract in pyproject.toml: the pure modules import no I/O module
+  cmd: [uv, run, --frozen, lint-imports]

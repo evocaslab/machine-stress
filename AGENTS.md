@@ -63,7 +63,18 @@ This file holds only what is specific to this repo; it wins where the two differ
 - Change repo files with the Edit and Write tools, never `cat >`, `sed -i` or a heredoc through Bash: the command guard
   denies them and every denial costs a turn. For a change in many files, Write a script and run it. Reasons:
   [practices/agent-instructions.md](https://github.com/evocaslab/hq/blob/main/practices/agent-instructions.md).
-- Conformance: edit-rule-present
+- Conformance: edit-rule-present, dev-flow
+- Development flow: this repo follows [HQ dev-flow](https://github.com/evocaslab/hq/blob/main/practices/dev-flow.md)
+  (kind: CLI tool, so the library path: no environments or deploy of its own, release by tag `vX.Y.Z` with `just release`). Its
+  path is the Atlas model `docs/architecture/dev-flow/`; change it with the hooks, recipes or workflows it describes.
+- T0 commit: the prek commit hooks. T1 push: `just q-check`, advisory. T2 landing: `just q-check` on the branch merged
+  with `origin/main`, run by the maintainer's ship command, which updates main. T3 after merge: `check.yml` and
+  `pages.yml` on `main`. T4 nightly: `nightly.yml` (`just q-check`, `just q-secrets`, `just q-audit` and the package build on `main`).
+  A red T3 or T4 blocks a deploy and a release tag, never a landing.
+- A refusal at commit or landing is fixed at its cause on the branch, then run again. Never `--no-verify` or `SKIP=`,
+  never a hand-written push to main; a weakened gate needs a `Gate-change:` line.
+- WIP is committed and pushed to the work branch too. An unlanded or WIP branch merges `origin/main` first, then
+  continues, and lands only by the dev flow.
 
 ## Gate integrity
 
@@ -92,9 +103,8 @@ git worktree add -b <type>/<short-name> .worktrees/<short-name> origin/main
 - Branches: `feat/…`, `fix/…`, `chore/…`, `docs/…`. Worktrees stay in `.worktrees/` (gitignored).
 - Push every commit right away; work in progress goes to the work branch only. Never leave `main` ahead of
   `origin/main`.
-- Land when the gate is green: merge `origin/main` into the branch, then in the primary checkout
-  `git checkout main && git pull && git merge <branch> && git push origin main`, remove the worktree,
-  run `just git-cleanup`.
+- Land when the gate is green, only by the T2 step of the development flow, which merges `origin/main` first and
+  gates the merged tree; then remove the worktree and run `just git-cleanup`.
 - Do not land, and ask instead, when the user wants to review first or asked for a PR, the gate
   fails, a merge conflict was not trivial, or the change is hard to undo (data, secrets, CI, deploy).
 
@@ -114,7 +124,7 @@ git worktree add -b <type>/<short-name> .worktrees/<short-name> origin/main
 | `docs-` | `docs` | `docs.just` | backlog listing and check, maintainer questions |
 | `setup-` | `setup` | `setup.just` | machine setup, check, upgrade, uv pins |
 | `cc-` | `claude` | `claude.just` | Claude Code sessions in tmux, Remote Control autostart |
-| `release-` | `release` | `release.just` | release checks before tagging |
+| `release-` | `release` | `release.just` | release checks before tagging; `release` itself cuts the tag |
 
 A new area gets a new module, prefix and group, an `import` in `justfile`, and a row here. Scripts are
 bash 3.2 compatible (`set -euo pipefail`, usage header, executable bit); Python helpers are uv scripts
@@ -138,8 +148,9 @@ apply yet. Start from the stubs `docs/runbook.md` and `docs/incidents/`.
   the tag differs from the pyproject version, the tree is dirty or the tag exists (point it at the released
   package's pyproject); SemVer for packages; release notes from `docs/changelog/`; publishing and promoting to
   production are the maintainer's steps; a service keeps the previous release and pre-migration backup for rollback.
-- Versioning: `packages/machine-stress/` is `0.1.0`, a first cut that is not tagged or released yet. When it is,
-  tag it with `release-check`.
+- Versioning: the version is `packages/machine-stress/pyproject.toml`, tags are `vX.Y.Z`. Cut one on a green `main`
+  with `just release <version> push` (release-check, the gate pass record, a build dry run, a `docs/changelog/` entry
+  since the last tag, then the tag; `release.yml` makes the GitHub release). Nothing is published to PyPI.
 - The JSON-lines files (`samples.jsonl`, `runs.jsonl`) are a public contract that HQ's outpost reads: change their
   shape only with a `schema_version` bump, the README section and `tests/test_store.py` in the same commit.
 - Never run a real stress load in a test; tests use fakes and canned sysfs trees under `tmp_path`.

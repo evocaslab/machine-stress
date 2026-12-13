@@ -1,0 +1,6 @@
+id: t4
+kind: component
+name: "T4 nightly and periodic"
+tags: [tier]
+lane: Periodic
+description: ".github/workflows/nightly.yml, daily on main (GitHub-hosted): just q-check, just q-secrets, just q-audit (uv audit, OSV) and the package build. A red run is mailed by GitHub. Weekly: Dependabot and GitHub's CodeQL default setup."

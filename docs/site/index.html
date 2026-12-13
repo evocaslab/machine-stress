@@ -13,8 +13,9 @@
 <body>
 <main>
 <h1>machine-stress</h1>
-<p>A CPU and GPU stress test for Linux that measures power and temperature while it runs. Temperature limits refuse
-to start a run and stop one that gets too hot; Ctrl-C stops the load and the partial run is still reported.</p>
+<p>Load it, measure it, stop in time. A CPU and GPU stress test for Linux that measures power and temperature while it
+runs. Temperature limits refuse to start a run and stop one that gets too hot; Ctrl-C stops the load and the partial
+run is still reported.</p>
 
 <h2>Try it</h2>
 <pre><code>uv sync
@@ -25,9 +26,10 @@ uv run machine-stress cpu --seconds 30  # load every CPU thread for 30 s</code><
 <h2>What it records</h2>
 <p>A run prints min, average and max per source, the energy in Wh and the idle average, and appends it to
 <code>runs.jsonl</code>; <code>record</code> appends periodic readings to <code>samples.jsonl</code>. Both are JSON
-lines with a <code>schema_version</code>.</p>
+lines with a <code>schema_version</code>, a versioned public contract. A source that cannot be read says why; it is
+never a zero.</p>
 
-<p><a href="https://github.com/evocaslab/machine-stress">Source and README on GitHub</a></p>
+<p><a href="https://github.com/evocaslab/machine-stress">Source, README and the output format on GitHub</a></p>
 </main>
 </body>
 </html>

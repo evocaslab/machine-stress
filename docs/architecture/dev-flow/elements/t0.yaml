@@ -1,0 +1,6 @@
+id: t0
+kind: component
+name: "T0 commit"
+tags: [tier]
+lane: Commit
+description: "prek pre-commit hooks on the changed files (uv-lock, file checks, shellcheck, markdownlint, justfile format, gitleaks, ruff, needs, backlog). Blocks the commit."

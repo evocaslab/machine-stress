@@ -17,11 +17,11 @@ dev = [
     # Primary static type checker (strict; also checks match/case exhaustiveness).
     "basedpyright>=1.37.4",
     # Fast (Rust) type checker for the edit loop (`just q-fast`); basedpyright stays the gate.
-    "ty>=0.0.89",
+    "ty>=0.0.112",
     # [typing]-[END]
     #
     # [testing]-[BEGIN]
-    "pytest>=9.1.1",
+    "pytest>=9.2.0",
     # Run the full suite on all CPU cores (`just q-check`).
     "pytest-xdist>=3.8.0",
     # Coverage of the full suite (`just q-check`).
@@ -30,9 +30,11 @@ dev = [
     #
     # [linting]-[BEGIN]
     # Pre-commit runner
-    "prek>=0.5.3",
+    "prek>=0.6.0",
     # Main linter/formatter
-    "ruff>=0.17.1",
+    "ruff>=0.17.6",
+    # Layer rules of ARCHITECTURE.md (`just q-boundaries`, also a dossier check)
+    "import-linter>=2.12",
     # [linting]-[END]
     #
     # [task]-[BEGIN]
@@ -46,7 +48,7 @@ dev = [
     # Code complexity checker
     "radon>=6.0.1",
     # [extra_code_quality]-[END]
-    "pydantic>=2.14.1",
+    "pydantic>=2.14.4",
 ]
 
 [tool.pytest.ini_options]
@@ -170,6 +172,30 @@ runtime-evaluated-decorators = [
     "pydantic.validate_call",
     "app.command",
 ]
+
+[tool.importlinter]
+root_package = "machine_stress"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "pure modules do no I/O (ARCHITECTURE.md invariants): counters, schema and safety import no I/O module"
+type = "forbidden"
+source_modules = ["machine_stress.counters", "machine_stress.schema", "machine_stress.safety"]
+forbidden_modules = [
+    "machine_stress.cli",
+    "machine_stress.run",
+    "machine_stress.store",
+    "machine_stress.lock",
+    "machine_stress.sampler",
+    "machine_stress.sources",
+    "machine_stress.engines",
+    "subprocess",
+    "socket",
+    "os",
+    "typer",
+]
+# Direct imports only: safety uses stats, which reads a constant from the sampler.
+allow_indirect_imports = true
 
 [tool.basedpyright]
 extraPaths = ["scripts/docs"]

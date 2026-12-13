@@ -1,0 +1,6 @@
+id: t3
+kind: component
+name: "T3 CI on main"
+tags: [tier, final]
+lane: Main
+description: "GitHub Actions check.yml on pushes to main and pull requests: just q-check, uv build, no diff left by fixers. No train, image or environment."
