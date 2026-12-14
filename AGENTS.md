@@ -66,7 +66,7 @@ This file holds only what is specific to this repo; it wins where the two differ
 - Development flow: this repo follows [HQ dev-flow](https://github.com/evocaslab/hq/blob/main/practices/dev-flow.md)
   (kind: CLI tool, so the library path: no environments or deploy of its own, release by tag `vX.Y.Z` with `just release`). Its
   path is the Atlas model `docs/architecture/dev-flow/`; change it with the hooks, recipes or workflows it describes.
-- T0 commit: the prek commit hooks. T1 push: `just q-check`, advisory. T2 landing: `just q-check` on the branch merged
+- T0 commit: the `prek` commit hooks. T1 push: `just q-check`, advisory. T2 landing: `just q-check` on the branch merged
   with `origin/main`, run by the maintainer's ship command, which updates main. T3 after merge: `check.yml` and
   `pages.yml` on `main`. T4 nightly: `nightly.yml` (`just q-check`, `just q-secrets`, `just q-audit` and the package build on `main`).
   A red T3 or T4 blocks a deploy and a release tag, never a landing.
