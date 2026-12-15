@@ -1,7 +1,6 @@
-# Draft (from evocaslab/repo-template): GitHub runs workflows only from .github/workflows/. Move this file there once
-# the repo is public (Pages needs a public repo on the free plan). The site is served at
-# https://docs.evocaslab.com/machine-stress/ through the org site's custom domain; never link the github.io URL (HQ
-# practices/public-repo-standard.md, docs site). The site is the one page in docs/site/.
+# The docs site: docs/site/ (overview page and llms.txt) deployed to GitHub Pages on every push to main. The site is
+# served at https://docs.evocaslab.com/machine-stress/ through the org site's custom domain; never link the github.io
+# URL (HQ practices/public-repo-standard.md, docs site).
 # Repo settings, once: Pages source "GitHub Actions"
 #   gh api -X POST repos/evocaslab/machine-stress/pages -f build_type=workflow
 # and the `github-pages` environment limited to the `main` branch (Settings > Environments > github-pages).
