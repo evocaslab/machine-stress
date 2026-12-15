@@ -1,60 +1,172 @@
+/* Colours are the roles in brand/brand.yaml (light and dark). */
 :root {
   color-scheme: light dark;
-  --fg: #1b1b1f;
-  --bg: #fbfbfd;
-  --muted: #5c5c66;
-  --code-bg: #eeeef2;
-  --link: #2851a3;
+  --paper: #fff;
+  --ink: #22140f;
+  --muted: #5e4a44;
+  --primary: #b23a1e;
+  --code-bg: #f6efec;
+  --rule: #e4d6d1;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fg: #e8e8ee;
-    --bg: #15151a;
-    --muted: #a0a0ab;
-    --code-bg: #25252d;
-    --link: #8fb0ff;
+    --paper: #1a0f0d;
+    --ink: #f2e6e2;
+    --muted: #bfa9a2;
+    --primary: #f08a6c;
+    --code-bg: #2a1a16;
+    --rule: #43302a;
   }
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font: 16px/1.55 system-ui, sans-serif;
-}
-
-main {
-  max-width: 44rem;
-  margin: 0 auto;
-  padding: 2rem 1rem 3rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.6 system-ui, sans-serif;
 }
 
 a {
-  color: var(--link);
+  color: var(--primary);
+}
+
+a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+header,
+main,
+footer {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+header {
+  padding-top: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.crumb {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+
+.brand img {
+  width: 2rem;
+  height: 2rem;
+}
+
+nav ul,
+footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+main {
+  padding-top: 1.5rem;
+  padding-bottom: 2rem;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.35rem;
+}
+
+h3 {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+.lead {
+  margin-top: 0;
+  font-size: 1.15rem;
+}
+
+.anchor {
+  margin-left: 0.4em;
+  text-decoration: none;
+  opacity: 0.7;
 }
 
 code,
 pre {
-  font-family: ui-monospace, monospace;
+  font-family: ui-monospace, "JetBrains Mono", monospace;
   background: var(--code-bg);
   border-radius: 4px;
 }
 
 code {
   padding: 0 0.25em;
+  font-size: 0.9em;
 }
 
 pre {
+  margin: 0.75rem 0;
   padding: 0.75rem 1rem;
   overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.45;
 }
 
 pre code {
   padding: 0;
+  font-size: inherit;
 }
 
-.small {
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.note {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 0.9rem;
+}
+
+footer {
+  padding-top: 1rem;
+  padding-bottom: 2rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.9rem;
 }
