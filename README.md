@@ -16,6 +16,19 @@ A run prints one table (min, avg, max, energy, idle average per source), and wri
 `~/.local/state/machine-stress/` (see [Output](#output-json-lines-the-public-contract)). Stop it any time with Ctrl-C:
 the load is stopped and the partial run is still reported and recorded.
 
+## Features
+
+- CPU load on every thread (built-in kernels or `stress-ng`) and GPU load (Ollama generations or a pinned gpu-burn container).
+- One table per run: min, avg, max, energy and idle average for power and temperature sources.
+- Sensor sampling with no load (`sample`, `watch`, `record`) and energy over a window (`energy`).
+- Safety: temperature limits that cannot be skipped, a busy-GPU refusal, one run at a time, loads always stopped.
+- Versioned JSON-lines output (`samples.jsonl`, `runs.jsonl`) that other tools read.
+
+## Roadmap
+
+Planned work lives in the HQ backlog (open items for `evocaslab/machine-stress`); nothing is promised for a date.
+Released versions are listed in [CHANGELOG.md](CHANGELOG.md).
+
 ## Commands
 
 Options common to every command go before it: `machine-stress --force gpu --seconds 30`.
