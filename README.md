@@ -155,7 +155,7 @@ it must not skip.
 just q-fast    # fixers + quick checks while editing
 just q-check   # the full gate
 just q-boundaries  # the layer rules of ARCHITECTURE.md (import-linter)
-just q-bulwark     # the public-profile security scan (needs bulwark and BULWARK_RULES)
+just q-ommascan    # the public-profile security scan (needs ommascan and OMMASCAN_RULES)
 ```
 
 Layout and boundaries: [ARCHITECTURE.md](ARCHITECTURE.md). Rules for agents: [AGENTS.md](AGENTS.md). Repo tooling, the

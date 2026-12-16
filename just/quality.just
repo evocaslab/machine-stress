@@ -76,10 +76,10 @@ q-secrets:
 q-audit:
     uv audit --locked --preview-features audit-command
 
-# Bulwark public-profile scan; needs `bulwark` on PATH and BULWARK_RULES (findings: fix them, or record the reason in the item)
+# Ommascan public-profile scan; needs `ommascan` on PATH and OMMASCAN_RULES (findings: fix them, or record the reason in the item)
 [group('quality')]
-q-bulwark:
-    bulwark scan static . --rules "${BULWARK_RULES:?set BULWARK_RULES to the bulwark rules directory}" --preset public --format result
+q-ommascan:
+    ommascan scan static . --rules "${OMMASCAN_RULES:?set OMMASCAN_RULES to the ommascan rules directory}" --preset public --format result
 
 # Layer rules of ARCHITECTURE.md (import-linter, direct imports): the pure modules import no I/O module
 [group('quality')]
