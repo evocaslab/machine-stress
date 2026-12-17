@@ -19,22 +19,35 @@
 <header>
 <p class="crumb"><a href="https://docs.evocaslab.com/">EvoCASLab docs</a> › machine-stress</p>
 <div class="brand"><img src="mark.svg" alt="" width="32" height="32"> machine-stress</div>
-<nav aria-label="On this page">
+<nav aria-label="Sections">
 <ul>
-<li><a href="#install">Install</a></li>
-<li><a href="#first-run">First run</a></li>
-<li><a href="#tasks">Examples</a></li>
-<li><a href="#reference">Reference</a></li>
+<li class="in-page"><a href="#install">Install</a></li>
+<li class="in-page"><a href="#first-run">First run</a></li>
+<li class="in-page"><a href="#tasks">Examples</a></li>
+<li class="in-page"><a href="#reference">Reference</a></li>
 <li><a href="https://github.com/evocaslab/machine-stress">Source</a></li>
 </ul>
 </nav>
 </header>
+<div class="page">
+<nav class="toc" aria-labelledby="toc-title">
+<p id="toc-title">On this page</p>
+<ul>
+<li><a href="#install">Install</a></li>
+<li><a href="#first-run">First run</a></li>
+<li><a href="#tasks">Examples by task</a></li>
+<li><a href="#reference">Reference</a></li>
+<li class="level-3"><a href="#exit-codes">Exit codes</a></li>
+<li class="level-3"><a href="#output">Output</a></li>
+<li class="level-3"><a href="#safety">Safety</a></li>
+</ul>
+</nav>
 <main>
 <h1>machine-stress</h1>
 <p class="lead">Load a Linux machine's CPU and GPU, measure power and temperature while it runs, and stop in time: a
 temperature limit refuses to start a run and stops one that gets too hot.</p>
 
-<pre><code>git clone https://github.com/evocaslab/machine-stress.git &amp;&amp; cd machine-stress
+<pre tabindex="0"><code>git clone https://github.com/evocaslab/machine-stress.git &amp;&amp; cd machine-stress
 uv sync &amp;&amp; uv run machine-stress sample</code></pre>
 
 <p>Prints one reading of every sensor it can find, and says why for each one it cannot read. Ctrl-C stops a run: the
@@ -44,7 +57,7 @@ load is stopped and the partial run is still reported.</p>
 <p>Needs Linux, Python 3.14 and <a href="https://docs.astral.sh/uv/">uv</a>. The GPU load needs
 <a href="https://ollama.com">Ollama</a> with a model already pulled (default) or Docker. <code>stress-ng</code> is
 optional for the CPU load. The tool is not published to PyPI yet: run it from a clone.</p>
-<pre><code>git clone https://github.com/evocaslab/machine-stress.git
+<pre tabindex="0"><code>git clone https://github.com/evocaslab/machine-stress.git
 cd machine-stress
 uv sync
 uv run machine-stress sample   # proves it works: prints the sensors</code></pre>
@@ -52,7 +65,7 @@ uv run machine-stress sample   # proves it works: prints the sensors</code></pre
 <h2 id="first-run">First run<a class="anchor" href="#first-run" aria-label="Link to First run">#</a></h2>
 <p>Output of <code>uv run machine-stress sample</code> on a desktop with an AMD CPU and no NVIDIA card, trimmed with
 <code>...</code>:</p>
-<pre><code>cpu.freq_mhz                                   5056.92 MHz
+<pre tabindex="0"><code>cpu.freq_mhz                                   5056.92 MHz
 hwmon.amdgpu.PPT_w                               26.96 W
 hwmon.amdgpu.edge_c                              47.00 C
 ...
@@ -63,21 +76,21 @@ nvidia                                       unavailable: nvidia-smi not found o
 rapl.package-0.power_w                       unavailable: permission denied: /sys/class/powercap/intel-rapl:0/energy_uj (`machine-stress rapl-help` shows the one-time fix)</code></pre>
 <p>A source that cannot be read says why; it is never shown as zero. On the same machine
 <code>machine-stress check all</code> refuses and starts nothing, because the GPU limit could not be enforced:</p>
-<pre><code>refused:
+<pre tabindex="0"><code>refused:
   no GPU temperature readable (nvidia-smi): the limit could not be enforced</code></pre>
 
 <h2 id="tasks">Examples by task<a class="anchor" href="#tasks" aria-label="Link to Examples by task">#</a></h2>
 <h3>Check before a run</h3>
-<pre><code>uv run machine-stress check all</code></pre>
+<pre tabindex="0"><code>uv run machine-stress check all</code></pre>
 <h3>Load every CPU thread for 30 seconds</h3>
-<pre><code>uv run machine-stress cpu --seconds 30</code></pre>
+<pre tabindex="0"><code>uv run machine-stress cpu --seconds 30</code></pre>
 <p>Prints min, average and max per source, the energy in Wh and the idle average, and appends the run to
 <code>runs.jsonl</code>.</p>
 <h3>Record sensors with no load</h3>
-<pre><code>uv run machine-stress record     # one samples.jsonl line per interval, until Ctrl-C
+<pre tabindex="0"><code>uv run machine-stress record     # one samples.jsonl line per interval, until Ctrl-C
 uv run machine-stress energy --hours 24</code></pre>
 <h3>Set lower temperature limits</h3>
-<pre><code>uv run machine-stress --max-cpu-temp 80 --max-gpu-temp 75 all</code></pre>
+<pre tabindex="0"><code>uv run machine-stress --max-cpu-temp 80 --max-gpu-temp 75 all</code></pre>
 
 <h2 id="reference">Reference<a class="anchor" href="#reference" aria-label="Link to Reference">#</a></h2>
 <h3 id="exit-codes">Exit codes<a class="anchor" href="#exit-codes" aria-label="Link to Exit codes">#</a></h3>
@@ -102,6 +115,7 @@ tools read. Fields are added only with a version bump.</p>
 <p>Every command and option is in the <a href="https://github.com/evocaslab/machine-stress/blob/main/README.md">README</a>;
 design is in <a href="https://github.com/evocaslab/machine-stress/blob/main/ARCHITECTURE.md">ARCHITECTURE</a>.</p>
 </main>
+</div>
 <footer>
 <ul>
 <li><a href="https://github.com/evocaslab/machine-stress/blob/main/LICENSE">Licence (MIT or Apache-2.0)</a></li>
