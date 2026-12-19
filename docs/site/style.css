@@ -1,6 +1,9 @@
 /* Colours are the roles in brand/brand.yaml (light and dark). */
+/* Layout (root size, page width, reading measure, the .page and .toc grid, scrolling boxes) is layout.css,
+   linked before this file; only padding, colours and components are here. */
 :root {
   color-scheme: light dark;
+  --layout-min: 46rem;
   --paper: #fff;
   --ink: #22140f;
   --muted: #5e4a44;
@@ -24,11 +27,6 @@
   box-sizing: border-box;
 }
 
-/* Above 1440 px the whole page grows with the screen: 18 px at 1920, 22 px at 2560, at most 24 px. */
-html {
-  font-size: clamp(100%, 100% + (100vw - 90rem) * 0.005, 150%);
-}
-
 body {
   margin: 0;
   background: var(--paper);
@@ -48,20 +46,10 @@ a:focus-visible {
 header,
 .page,
 footer {
-  /* Grows with the screen up to 120rem; a phone keeps one full-width column. */
-  max-width: clamp(46rem, 80vw + 10rem, 120rem);
+  max-width: var(--layout-width);
   margin: 0 auto;
   padding-left: 1rem;
   padding-right: 1rem;
-}
-
-/* Prose keeps a readable measure; code and tables use the whole width and scroll in their own box. */
-main p,
-main li,
-main h1,
-main h2,
-main h3 {
-  max-width: 70ch;
 }
 
 header {
@@ -99,59 +87,8 @@ footer ul {
 }
 
 main {
-  /* A wide code block scrolls in its own box instead of stretching the grid column. */
-  min-width: 0;
   padding-top: 1.5rem;
   padding-bottom: 2rem;
-}
-
-/* Phone and tablet: one column, the section links of the header and no side list. */
-.toc {
-  display: none;
-}
-
-/* Wide screens: the section links move to a sticky list beside the text. */
-@media (min-width: 64rem) {
-  .in-page {
-    display: none;
-  }
-
-  .page {
-    display: grid;
-    grid-template-columns: 14rem minmax(0, 1fr);
-    gap: 2.5rem;
-    align-items: start;
-  }
-
-  .toc {
-    display: block;
-    position: sticky;
-    top: 0;
-    max-height: 100vh;
-    overflow-y: auto;
-    padding: 1.5rem 0 1rem;
-    font-size: 0.9rem;
-  }
-
-  .toc p {
-    margin: 0 0 0.25rem;
-    font-weight: 700;
-  }
-
-  .toc ul {
-    display: block;
-    margin: 0;
-  }
-
-  .toc a {
-    display: flex;
-    min-height: 1.75rem;
-    padding-block: 0.15rem;
-  }
-
-  .toc .level-3 {
-    padding-inline-start: 1rem;
-  }
 }
 
 h1 {
@@ -196,7 +133,6 @@ code {
 pre {
   margin: 0.75rem 0;
   padding: 0.75rem 1rem;
-  overflow-x: auto;
   font-size: 0.85rem;
   line-height: 1.45;
 }
@@ -218,10 +154,6 @@ td {
   border-bottom: 1px solid var(--rule);
   text-align: left;
   vertical-align: top;
-}
-
-.scroll {
-  overflow-x: auto;
 }
 
 .note {
