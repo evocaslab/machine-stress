@@ -24,11 +24,16 @@
   box-sizing: border-box;
 }
 
+/* Above 1440 px the whole page grows with the screen: 18 px at 1920, 22 px at 2560, at most 24 px. */
+html {
+  font-size: clamp(100%, 100% + (100vw - 90rem) * 0.005, 150%);
+}
+
 body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 16px/1.6 system-ui, sans-serif;
+  font: 1rem/1.6 system-ui, sans-serif;
 }
 
 a {
@@ -43,8 +48,8 @@ a:focus-visible {
 header,
 .page,
 footer {
-  /* Grows with the screen up to 100rem; a phone keeps one full-width column. */
-  max-width: clamp(46rem, 80vw + 10rem, 100rem);
+  /* Grows with the screen up to 120rem; a phone keeps one full-width column. */
+  max-width: clamp(46rem, 80vw + 10rem, 120rem);
   margin: 0 auto;
   padding-left: 1rem;
   padding-right: 1rem;
@@ -56,7 +61,7 @@ main li,
 main h1,
 main h2,
 main h3 {
-  max-width: 80ch;
+  max-width: 70ch;
 }
 
 header {
