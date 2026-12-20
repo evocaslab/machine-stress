@@ -3,6 +3,18 @@
 A CPU and GPU stress test that measures power and temperature while it runs, as a small Typer CLI. Linux, Python 3.14.
 It also works as a plain sensor sampler (`sample`, `record`) with no load at all.
 
+## In plain words
+
+`machine-stress` safely puts a Linux computer's processor, memory, and graphics card under a controlled workload while
+watching temperatures, power draw, and GPU throttling. Before starting, it checks that temperature sensors are readable
+and cool enough, then reads them every second and stops the test automatically if anything gets too hot or stops
+working. You can also run it with no load at all to check live sensor readings or track energy use over time. It is
+built for anyone setting up or checking a Linux workstation or server—and for automated agents—who wants to verify
+cooling and stability before trusting the machine with heavy work.
+
+For example, running `uv run machine-stress cpu --seconds 30` pushes every CPU thread for 30 seconds, prints a table of
+minimum, average, and maximum power and temperature, and stops early if the CPU reaches 90 °C.
+
 ## Quick start
 
 ```bash
