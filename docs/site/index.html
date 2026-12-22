@@ -27,8 +27,10 @@
 <li class="in-page"><a href="#tasks">Examples</a></li>
 <li class="in-page"><a href="#reference">Reference</a></li>
 <li><a href="https://github.com/evocaslab/machine-stress">Source</a></li>
+<li><button type="button" id="share" hidden>Share</button></li>
 </ul>
 </nav>
+<script src="share.js" defer></script>
 </header>
 <div class="page">
 <nav class="toc" aria-labelledby="toc-title">
@@ -81,16 +83,16 @@ rapl.package-0.power_w                       unavailable: permission denied: /sy
   no GPU temperature readable (nvidia-smi): the limit could not be enforced</code></pre>
 
 <h2 id="tasks">Examples by task<a class="anchor" href="#tasks" aria-label="Link to Examples by task">#</a></h2>
-<h3>Check before a run</h3>
+<h3 id="check">Check before a run<a class="anchor" href="#check" aria-label="Link to Check before a run">#</a></h3>
 <pre tabindex="0"><code>uv run machine-stress check all</code></pre>
-<h3>Load every CPU thread for 30 seconds</h3>
+<h3 id="cpu-load">Load every CPU thread for 30 seconds<a class="anchor" href="#cpu-load" aria-label="Link to Load every CPU thread for 30 seconds">#</a></h3>
 <pre tabindex="0"><code>uv run machine-stress cpu --seconds 30</code></pre>
 <p>Prints min, average and max per source, the energy in Wh and the idle average, and appends the run to
 <code>runs.jsonl</code>.</p>
-<h3>Record sensors with no load</h3>
+<h3 id="record">Record sensors with no load<a class="anchor" href="#record" aria-label="Link to Record sensors with no load">#</a></h3>
 <pre tabindex="0"><code>uv run machine-stress record     # one samples.jsonl line per interval, until Ctrl-C
 uv run machine-stress energy --hours 24</code></pre>
-<h3>Set lower temperature limits</h3>
+<h3 id="limits">Set lower temperature limits<a class="anchor" href="#limits" aria-label="Link to Set lower temperature limits">#</a></h3>
 <pre tabindex="0"><code>uv run machine-stress --max-cpu-temp 80 --max-gpu-temp 75 all</code></pre>
 
 <h2 id="reference">Reference<a class="anchor" href="#reference" aria-label="Link to Reference">#</a></h2>
