@@ -3,4 +3,4 @@ kind: component
 name: "main"
 tags: [tier]
 lane: Land
-description: "Always releasable. The package is installed from the repository; nothing is published to a package index."
+description: "Always releasable. The package is installed from the repository; publishing to PyPI is off until the maintainer turns it on."
