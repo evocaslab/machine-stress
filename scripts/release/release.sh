@@ -2,7 +2,7 @@
 # Cut a release: tag = manifest version, green gate, changelog entry, annotated tag.
 # (HQ practices/shared-libraries.md rule 4, releases-and-versions.md).
 # Usage: scripts/release/release.sh <version> [push]
-#   <version>  e.g. 1.2.0, no "v"; must equal the version in Cargo.toml / package.json / pyproject.toml
+#   <version>  e.g. 1.2.0, no "v"; must equal the released version (versions.yaml part `release`; see check.sh)
 #   push       also push main and the tag to origin (without it the tag stays local)
 # Steps: release-check (clean main, tag free, tag = manifest), a recorded gate pass for this tree, the changelog
 # (a CHANGELOG.md section "## [<version>]", or without that file an entry added to docs/changelog/ since the last
