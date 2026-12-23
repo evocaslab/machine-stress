@@ -3,6 +3,9 @@
 A CPU and GPU stress test that measures power and temperature while it runs, as a small Typer CLI. Linux, Python 3.14.
 It also works as a plain sensor sampler (`sample`, `record`) with no load at all.
 
+Status: beta (0.x, first tagged release v0.1.0; commands may still change). Why it is built and published this way:
+[decision records](docs/decisions/).
+
 ## In plain words
 
 `machine-stress` safely puts a Linux computer's processor, memory, and graphics card under a controlled workload while
