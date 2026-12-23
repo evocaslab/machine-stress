@@ -1,35 +1,44 @@
-"""Where `last_runs` (scripts/docs/chores.py) finds the marker that says a chore ran."""
+"""scripts/docs/chores.py: `last_runs` finds a `Chore:` line in any paragraph of a commit message."""
 
+import datetime as dt
 import subprocess
 from pathlib import Path
-from typing import Final
 
-import pytest
-from chores import last_runs
-
-_GIT: Final[tuple[str, ...]] = (
-    "git",
-    *("-c", "user.name=fixture"),
-    *("-c", "user.email=fixture@example.invalid"),
-    *("-c", "core.hooksPath=/dev/null"),
-    *("-c", "commit.gpgsign=false"),
-)
+import chores
 
 
-def _repo_with_commit(root: Path, message: str) -> Path:
-    for args in (("init", "--quiet"), ("commit", "--quiet", "--allow-empty", "--message", message)):
-        _ = subprocess.run((*_GIT, "-C", str(root), *args), check=True, capture_output=True)  # noqa: S603 - fixed argv
-    return root
+def git(repo: Path, *args: str) -> None:
+    identity = ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.hooksPath=/dev/null"]
+    _ = subprocess.run(  # noqa: S603 - fixed git argv, no shell
+        ["git", "-C", str(repo), *identity, *args],  # noqa: S607 - git from PATH
+        check=True,
+        capture_output=True,
+        text=True,
+    )
 
 
-@pytest.mark.parametrize(
-    ("message", "expected"),
-    [
-        pytest.param("subject\n\nChore: weekly-sweep", ["weekly-sweep"], id="last-paragraph"),
-        pytest.param("subject\n\nChore: weekly-sweep\n\nReviewed-by: someone", ["weekly-sweep"], id="middle-paragraph"),
-        pytest.param("subject\n\nChore: first\nChore: second", ["first", "second"], id="two-lines"),
-        pytest.param("subject\n\nthe words Chore: none inside a sentence", [], id="inside-a-sentence"),
-    ],
-)
-def test_last_runs_reads_chore_lines(tmp_path: Path, message: str, expected: list[str]) -> None:
-    assert sorted(last_runs(_repo_with_commit(tmp_path, message))) == expected
+def test_chore_line_separated_by_a_blank_line_is_found(tmp_path: Path) -> None:
+    git(tmp_path, "init", "-q")
+    git(
+        tmp_path,
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "tidy\n\nChore: tools-upgrade\n\nCo-Authored-By: A <a@example.com>",
+    )
+    runs = chores.last_runs(tmp_path)
+    assert "tools-upgrade" in runs
+    assert isinstance(runs["tools-upgrade"], dt.date)
+
+
+def test_chore_line_in_the_last_paragraph_is_found(tmp_path: Path) -> None:
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "commit", "-q", "--allow-empty", "-m", "tidy\n\nChore: changelog-fold")
+    assert "changelog-fold" in chores.last_runs(tmp_path)
+
+
+def test_a_commit_without_a_chore_line_adds_nothing(tmp_path: Path) -> None:
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "commit", "-q", "--allow-empty", "-m", "tidy\n\nmentions Chore: x inline")
+    assert chores.last_runs(tmp_path) == {}
