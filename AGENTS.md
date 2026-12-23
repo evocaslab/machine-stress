@@ -151,7 +151,7 @@ apply yet. Start from the stubs `docs/runbook.md` and `docs/incidents/`.
   with `just release <version> push` (release-check, the gate pass record, a build dry run, a `docs/changelog/` entry
   since the last tag, then the tag; `release.yml` makes the GitHub release). PyPI publishing runs only when the repo variable `PUBLISH_PYPI` is `true`.
 - The JSON-lines files (`samples.jsonl`, `runs.jsonl`) are a public contract that HQ's outpost reads: change their
-  shape only with a `schema_version` bump, the README section and `tests/test_store.py` in the same commit.
+  shape only with a `schema_version` bump, the README section and `packages/machine-stress/tests/test_store.py` in the same commit.
 - Never run a real stress load in a test; tests use fakes and canned sysfs trees under `tmp_path`.
 
 ## Tasks live in HQ
