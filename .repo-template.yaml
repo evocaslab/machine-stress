@@ -1,9 +1,8 @@
 # Where this repo's shared files come from (HQ practices/just-recipe-vocabulary.md, "Distribution").
 # `scripts/quality/recipe-vocabulary.py` compares the shared files with the template at `ref`;
-# `--update` copies them in and bumps `ref`. The template itself is the source, so it skips the drift check.
-template: true
+# `--update` copies them in and bumps `ref`.
 source: https://github.com/evocaslab/repo-template.git
-ref: main
+ref: 65d216e10398fdad1dfed9923689f42ec9c29432
 shared:
   - just/claude.just
   - just/git.just

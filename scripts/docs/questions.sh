@@ -9,6 +9,7 @@
 #             time is up (default 30 min, exit 1); run it in the background so the session wakes when it exits
 # Close one after acting on it: gh issue close <n> --comment "Applied in <branch or commit>."
 set -euo pipefail
+shopt -s inherit_errexit 2>/dev/null || true # bash 4.4+: set -e inside $(...) too
 
 label="maintainer-question"
 

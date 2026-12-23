@@ -6,6 +6,7 @@
 # Needs only uv, so it also works before `just` exists: `bash scripts/setup/setup-just.sh`.
 # Runs on Linux and macOS; reruns upgrade `just` and leave the completion as is (fish: regenerated).
 set -euo pipefail
+shopt -s inherit_errexit 2>/dev/null || true # bash 4.4+: set -e inside $(...) too
 
 usage() {
     sed -n '3,5s/^# \{0,1\}//p' "$0" >&2
