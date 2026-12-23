@@ -15,7 +15,7 @@ setup-check:
 setup-just *shell:
     scripts/setup/setup-just.sh "$@"
 
-# Sync the uv environment and install the prek git hooks (.pre-commit-config.yaml; markdownlint needs Node.js)
+# Sync the environment, install the prek git hooks (markdownlint needs Node.js), run setup-hooks-extra.sh
 [group('setup')]
 setup-hooks:
     scripts/setup/setup-hooks.sh

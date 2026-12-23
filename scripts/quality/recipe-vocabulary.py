@@ -89,6 +89,11 @@ def alias_warnings(root: Path, today: dt.date) -> list[str]:
     return out
 
 
+# Files inside a shared folder that a generated repo is meant to differ in, so they are not compared or copied:
+# apply-variant.sh deletes itself, and pre-tag.sh is the repo's own optional hook of release.sh.
+_NOT_SHARED: Final[frozenset[str]] = frozenset({"scripts/setup/apply-variant.sh", "scripts/release/pre-tag.sh"})
+
+
 def _files(base: Path, entries: list[str]) -> dict[str, Path]:
     found: dict[str, Path] = {}
     for entry in entries:
@@ -97,12 +102,33 @@ def _files(base: Path, entries: list[str]) -> dict[str, Path]:
             found.update({str(p.relative_to(base)): p for p in sorted(path.rglob("*")) if p.is_file()})
         elif path.is_file():
             found[entry] = path
-    return found
+    return {rel: path for rel, path in found.items() if rel not in _NOT_SHARED}
 
 
 def _git(*args: str, cwd: Path | None = None) -> str:
-    done = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True)  # noqa: S603, S607 - fixed git argv, no shell
+    argv = ["git", "-c", "core.fsmonitor=false", *args]
+    done = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, check=True)  # noqa: S603 - fixed git argv, no shell
     return done.stdout.strip()
+
+
+_GITHUB: Final[re.Pattern[str]] = re.compile(r"github\.com[:/]+([^/]+/[^/]+?)(?:\.git)?/?$", re.IGNORECASE)
+
+
+def copied_flag_problems(root: Path, config: dict[str, str | list[str]]) -> list[str]:
+    """A repo made from the template copies `template: true`, which would skip its drift check for ever.
+
+    Only an `origin` that is a GitHub repo other than `source` counts: a local or temporary clone of the template
+    keeps passing.
+    """
+    if config.get("template") != "true":
+        return []
+    argv = ["git", "-c", "core.fsmonitor=false", "remote", "get-url", "origin"]
+    done = subprocess.run(argv, cwd=root, capture_output=True, text=True, check=False)  # noqa: S603 - fixed git argv, no shell
+    origin = _GITHUB.search(done.stdout.strip())
+    source = _GITHUB.search(str(config.get("source", "")))
+    if not origin or not source or origin[1].lower() == source[1].lower():
+        return []
+    return [f"`template: true` in .repo-template.yaml, but this repo is {origin[1]}, not the template: remove the line"]
 
 
 def drift(root: Path, config: dict[str, str | list[str]], *, update: bool) -> list[str]:
@@ -146,6 +172,7 @@ def main() -> int:
     for warning in alias_warnings(root, dt.datetime.now(tz=dt.UTC).date()):
         print(f"warning: {warning}", file=sys.stderr)  # noqa: T201 - CLI output
     config = parse_simple_yaml((root / ".repo-template.yaml").read_text())
+    problems += copied_flag_problems(root, config)
     if config.get("template") != "true" and (update or "--offline" not in flags):
         problems += drift(root, config, update=update)
     for problem in problems:
