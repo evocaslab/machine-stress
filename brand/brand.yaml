@@ -1,6 +1,7 @@
 # Brand source of truth for machine-stress. Checked with `brandforge check .` (nothing is built yet).
 # Prose: ../docs/brand.md. The display name lives only here (`name`).
 schema: 1
+profile: cli
 languages:
   - {code: en, label: EN, name: English}
 default_language: en
