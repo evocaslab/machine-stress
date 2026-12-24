@@ -175,6 +175,7 @@ just q-ommascan    # the public-profile security scan (needs ommascan and OMMASC
 
 Layout and boundaries: [ARCHITECTURE.md](ARCHITECTURE.md). Rules for agents: [AGENTS.md](AGENTS.md). Repo tooling, the
 backlog and chores: [docs/README.md](docs/README.md). This repo started from the HQ repo template.
+The name and marks: [brand book](docs/brand.md). What it is for: [user stories](docs/user-stories.md).
 
 ## License
 
