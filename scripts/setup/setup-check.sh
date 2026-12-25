@@ -36,10 +36,17 @@ tool need git "install git"
 tool need uv "install uv from https://docs.astral.sh/uv/getting-started/installation/ (download the installer, verify its checksum, then run it)"
 tool need just "just setup-just (or: bash scripts/setup/setup-just.sh)"
 tool need gh "install GitHub CLI, then: gh auth login && gh auth setup-git"
-if [[ -f web/package.json ]]; then
-    # A repo with a web/ app (variant vue-pwa) needs Node and pnpm for the gate.
-    tool need node "install Node (fnm); the web/ app and the markdownlint hook run on it"
-    tool need pnpm "corepack enable pnpm (pinned by packageManager in web/package.json)"
+web_manifest=""
+for manifest in web/package.json web/*/package.json; do
+    if [[ -f "${manifest}" ]]; then
+        web_manifest="${manifest}"
+        break
+    fi
+done
+if [[ -n "${web_manifest}" ]]; then
+    # A repo with a web app (web/ or web/<app>/) needs Node and pnpm for the gate.
+    tool need node "install Node (fnm); the web app and the markdownlint hook run on it"
+    tool need pnpm "corepack enable pnpm (pinned by packageManager in ${web_manifest})"
 else
     tool want node "needed by the markdownlint hook (fnm + Node)"
 fi

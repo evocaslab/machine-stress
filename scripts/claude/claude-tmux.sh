@@ -52,7 +52,7 @@ start() {
         return
     fi
     local claude cmd
-    claude="$(printf '%q' "${CLAUDE_BIN:-claude}")"
+    claude="${CLAUDE_BIN:-claude}" # quoted once, by the printf '%q ' below
     if [[ "${name}" == "${prefix}rc" ]]; then
         # Spawned sessions are named <machine>-<project>-<random>, next to the numbered slots,
         # and start in auto mode (a later --permission-mode in the args wins).
