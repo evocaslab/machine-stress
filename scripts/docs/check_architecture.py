@@ -8,7 +8,8 @@
 Usage:
     uv run --script scripts/docs/check_architecture.py [FILE]   (default: ARCHITECTURE.md; no file is fine)
 
-Fails when the page lacks "Reviewed against the code on YYYY-MM-DD", or a Mermaid block lacks `accTitle` or
+Fails when the page lacks a "## Context", "## Containers", "## Codemap" or "## Invariants"
+section, lacks "Reviewed against the code on YYYY-MM-DD", or a Mermaid block lacks `accTitle` or
 `accDescr`, uses a theme (`%%{init`), `style` or `linkStyle` lines, defines a `classDef` that is not the HQ palette's,
 or has an unclassed flowchart box once it defines classes. Palette:
 HQ practices/architecture-diagrams.md#colour. Exit 1 lists one problem per line on stderr.
@@ -24,6 +25,7 @@ _NOT_REVIEWED: Final[re.Pattern[str]] = re.compile(r"^Not yet reviewed\.", re.MU
 _PLACEHOLDER: Final[re.Pattern[str]] = re.compile(
     r"Stub from the template|Placeholder|placeholder|Replace with the real"
 )
+_SECTIONS: Final[tuple[str, ...]] = ("## Context", "## Containers", "## Codemap", "## Invariants")
 _THICK: Final[re.Pattern[str]] = re.compile(r"==+>")
 _BLOCK: Final[re.Pattern[str]] = re.compile(r"```mermaid\n(.*?)```", re.DOTALL)
 _CLASSDEF: Final[re.Pattern[str]] = re.compile(r"^\s*classDef (\w+) (.+?)\s*$", re.MULTILINE)
@@ -54,7 +56,9 @@ def _unclassed(block: str) -> list[str]:
 def problems(text: str) -> list[str]:
     """Return every rule the page breaks, one message each."""
     reviewed = _REVIEWED.search(text) is not None
-    found: list[str] = []
+    found: list[str] = [
+        f"missing section {heading}" for heading in _SECTIONS if not re.search(rf"^{heading}\s*$", text, re.MULTILINE)
+    ]
     if not reviewed and not _NOT_REVIEWED.search(text):
         found.append("missing 'Reviewed against the code on YYYY-MM-DD' (or 'Not yet reviewed.' for a stub)")
     if reviewed and _PLACEHOLDER.search(text):

@@ -1,7 +1,27 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/generated/banner-dark.svg">
+  <img alt="machine-stress" src="brand/generated/banner.svg" width="96">
+</picture>
+
 # machine-stress
 
 A CPU and GPU stress test that measures power and temperature while it runs, as a small Typer CLI. Linux, Python 3.14.
 It also works as a plain sensor sampler (`sample`, `record`) with no load at all.
+
+Status: beta (0.x, first tagged release v0.1.0; commands may still change). Why it is built and published this way:
+[decision records](docs/decisions/).
+
+## In plain words
+
+`machine-stress` safely puts a Linux computer's processor, memory, and graphics card under a controlled workload while
+watching temperatures, power draw, and GPU throttling. Before starting, it checks that temperature sensors are readable
+and cool enough, then reads them every second and stops the test automatically if anything gets too hot or stops
+working. You can also run it with no load at all to check live sensor readings or track energy use over time. It is
+built for anyone setting up or checking a Linux workstation or server—and for automated agents—who wants to verify
+cooling and stability before trusting the machine with heavy work.
+
+For example, running `uv run machine-stress cpu --seconds 30` pushes every CPU thread for 30 seconds, prints a table of
+minimum, average, and maximum power and temperature, and stops early if the CPU reaches 90 °C.
 
 ## Quick start
 
@@ -160,6 +180,7 @@ just q-ommascan    # the public-profile security scan (needs ommascan and OMMASC
 
 Layout and boundaries: [ARCHITECTURE.md](ARCHITECTURE.md). Rules for agents: [AGENTS.md](AGENTS.md). Repo tooling, the
 backlog and chores: [docs/README.md](docs/README.md). This repo started from the HQ repo template.
+The name and marks: [brand book](docs/brand.md). What it is for: [user stories](docs/user-stories.md).
 
 ## License
 

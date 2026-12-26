@@ -33,7 +33,7 @@ tool() {
 
 echo "== tools"
 tool need git "install git"
-tool need uv "curl -LsSf https://astral.sh/uv/install.sh | sh"
+tool need uv "install uv from https://docs.astral.sh/uv/getting-started/installation/ (download the installer, verify its checksum, then run it)"
 tool need just "just setup-just (or: bash scripts/setup/setup-just.sh)"
 tool need gh "install GitHub CLI, then: gh auth login && gh auth setup-git"
 if [[ -f web/package.json ]]; then
@@ -57,7 +57,7 @@ if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
 else
     row miss "gh auth" "gh auth login && gh auth setup-git"
 fi
-if git config --global --get-regexp '^credential\..*helper$' 2>/dev/null | grep -q 'gh auth git-credential'; then
+if grep -q 'gh auth git-credential' < <(git config --global --get-regexp '^credential\..*helper$' 2>/dev/null); then
     row ok "git credentials" "gh"
 else
     row warn "git credentials" "gh auth setup-git"
