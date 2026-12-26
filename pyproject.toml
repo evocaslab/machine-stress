@@ -17,7 +17,7 @@ dev = [
     # Primary static type checker (strict; also checks match/case exhaustiveness).
     "basedpyright>=1.37.4",
     # Fast (Rust) type checker for the edit loop (`just q-fast`); basedpyright stays the gate.
-    "ty>=1.4.0",
+    "ty>=1.5.0",
     # [typing]-[END]
     #
     # [testing]-[BEGIN]
@@ -32,9 +32,9 @@ dev = [
     # Pre-commit runner
     "prek>=0.6.0",
     # Main linter/formatter
-    "ruff>=0.17.7",
+    "ruff>=0.17.8",
     # Layer rules of ARCHITECTURE.md (`just q-boundaries`, also a dossier check)
-    "import-linter>=2.12",
+    "import-linter>=2.18",
     # [linting]-[END]
     #
     # [task]-[BEGIN]
