@@ -87,6 +87,7 @@ a hardened container (no network, read-only, all capabilities dropped).
   be disturbed. `--force` skips only this.
 - During a run the temperatures are checked every second; reaching a limit, or a load process dying, stops the run
   (exit 3). Loads are stopped in every case, also on Ctrl-C and SIGTERM.
+- The built-in CPU workers also stop on their own when the tool itself is killed, and 10 s after the planned end.
 - One run at a time: a lock file `run.lock` (a kernel `flock`, released when the process dies) in the state directory. A
   second run is refused (exit 2) and names the pid that holds it.
 - The CPU temperature is the package sensor (`Tctl`, `Package id`) when there is one: a per-CCD or per-core sensor
