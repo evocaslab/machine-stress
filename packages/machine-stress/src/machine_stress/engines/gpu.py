@@ -110,7 +110,8 @@ class OllamaLoad:
     def stop(self) -> None:
         """Stop after the current chunk (the stream closes, Ollama cancels)."""
         self.halt.set()
-        self.thread.join(JOIN_S)
+        if self.thread.ident is not None:  # None: never started
+            self.thread.join(JOIN_S)
 
 
 @final
@@ -123,7 +124,7 @@ class DockerLoad:
         self.exe = exe
         self.container = f"machine-stress-gpu-{os.getpid()}"
         self.cmd = [
-            exe, "run", "--rm", "--name", self.container, "--gpus", "all", "--read-only",
+            exe, "run", "--rm", "--pull=never", "--name", self.container, "--gpus", "all", "--read-only",
             "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--network", "none",
             "--memory", "2g", "--pids-limit", "256", image, "gpu_burn", str(seconds + DOCKER_SLACK_S),
         ]  # fmt: skip
@@ -137,17 +138,40 @@ class DockerLoad:
         """Return True while the container runs."""
         return self.proc is not None and self.proc.poll() is None
 
+    def _kill_container(self) -> None:
+        with contextlib.suppress(subprocess.TimeoutExpired):  # a stuck daemon: the container's own time limit is left
+            _ = subprocess.run(  # noqa: S603 - fixed args
+                [self.exe, "kill", self.container],
+                capture_output=True,
+                check=False,
+                timeout=KILL_S,
+            )
+
     def stop(self) -> None:
-        """Kill the container by name, then reap the client."""
-        _ = subprocess.run(  # noqa: S603 - fixed args
-            [self.exe, "kill", self.container],
+        """Kill the container by name, then reap the client; kill a client that has not started its container yet."""
+        if self.proc is None:
+            return
+        self._kill_container()
+        try:
+            _ = self.proc.wait(JOIN_S)
+        except subprocess.TimeoutExpired:
+            self.proc.kill()
+            _ = self.proc.wait()
+            self._kill_container()  # it may have started in the meantime
+
+
+def has_image(exe: str, image: str) -> bool:
+    """Return True when docker has the image: a download during the run would start the burn late, or after it."""
+    try:
+        done = subprocess.run(  # noqa: S603 - fixed args
+            [exe, "image", "inspect", image],
             capture_output=True,
             check=False,
             timeout=KILL_S,
         )
-        if self.proc is not None:
-            with contextlib.suppress(subprocess.TimeoutExpired):
-                _ = self.proc.wait(JOIN_S)
+    except subprocess.TimeoutExpired:
+        return False
+    return done.returncode == 0
 
 
 def make_gpu_load(backend: Backend, target: str | None, seconds: int) -> tuple[Load, list[str]]:
@@ -159,6 +183,9 @@ def make_gpu_load(backend: Backend, target: str | None, seconds: int) -> tuple[L
         exe = shutil.which("docker")
         if exe is None:
             msg = "docker is not on PATH"
+            raise EngineError(msg)
+        if not has_image(exe, target):
+            msg = f"the image is not on this machine (or docker does not answer): run `docker pull {target}` first"
             raise EngineError(msg)
         return DockerLoad(exe, target, seconds), [f"backend: docker, image {target}"]
     chosen = pick_model(target)
