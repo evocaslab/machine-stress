@@ -8,6 +8,7 @@ import os
 import shutil
 import subprocess
 import time
+from dataclasses import dataclass
 from multiprocessing.context import SpawnProcess
 from multiprocessing.synchronize import Event as MpEvent
 from typing import Final, Literal, final
@@ -27,6 +28,7 @@ FLOAT_ROUNDS: Final = 150_000
 NICE: Final = 10
 GRACE_S: Final = 3
 STRESS_NG_SLACK_S: Final = 10
+WORKER_SLACK_S: Final = 10
 
 
 def int_kernel(rounds: int, seed: int) -> int:
@@ -63,15 +65,30 @@ def parse_kernels(text: str) -> tuple[str, ...]:
     return names
 
 
-def cpu_worker(stop: MpEvent, index: int, kernels: tuple[str, ...]) -> None:
-    """Loop the chosen kernels until STOP is set (checked after each kernel, about every 50 ms)."""
+@dataclass(frozen=True)
+class Lease:
+    """Why a worker may keep running without being told to stop: its parent lives and its time is not up.
+
+    A killed parent sets no event, and nobody watches the temperatures any more.
+    """
+
+    parent: int  # pid of the process that started the worker
+    until: float  # monotonic seconds; one clock for every process of the machine
+
+    def over(self, stop: MpEvent) -> bool:
+        """Return True when STOP is set, the parent is gone or the time is up."""
+        return stop.is_set() or os.getppid() != self.parent or time.monotonic() >= self.until
+
+
+def cpu_worker(stop: MpEvent, index: int, kernels: tuple[str, ...], lease: Lease) -> None:
+    """Loop the chosen kernels until STOP is set or LEASE is over (checked after each kernel, about every 50 ms)."""
     with contextlib.suppress(OSError):
         _ = os.nice(NICE)
     size = WORKER_MEM_MIB * 1024 * 1024
     src, dst = bytearray(os.urandom(SHA_BLOCK) * (size // SHA_BLOCK)), bytearray(size)
     table = bytes((i * 167 + 13) & 255 for i in range(256))
     seed = index + 1
-    while not stop.is_set():
+    while not lease.over(stop):
         for name in kernels:
             if name == "int":
                 seed = int_kernel(INT_ROUNDS, seed)
@@ -79,7 +96,7 @@ def cpu_worker(stop: MpEvent, index: int, kernels: tuple[str, ...]) -> None:
                 _ = float_kernel(FLOAT_ROUNDS)
             else:
                 mem_kernel(src, dst, table)
-            if stop.is_set():
+            if lease.over(stop):
                 return
 
 
@@ -89,16 +106,18 @@ class PythonCpuLoad:
 
     name = "cpu"
 
-    def __init__(self, threads: int, kernels: tuple[str, ...]) -> None:
+    def __init__(self, threads: int, kernels: tuple[str, ...], seconds: int) -> None:
         self.threads, self.kernels = threads, kernels
+        self.limit_s = seconds + WORKER_SLACK_S  # with slack: the run stops its workers, not they themselves
         self.ctx = multiprocessing.get_context("spawn")
         self.event: MpEvent = self.ctx.Event()
         self.procs: list[SpawnProcess] = []
 
     def start(self) -> None:
         """Start the worker processes."""
+        lease = Lease(os.getpid(), time.monotonic() + self.limit_s)
         for i in range(self.threads):
-            proc = self.ctx.Process(target=cpu_worker, args=(self.event, i, self.kernels), daemon=True)
+            proc = self.ctx.Process(target=cpu_worker, args=(self.event, i, self.kernels, lease), daemon=True)
             proc.start()
             self.procs.append(proc)
 
@@ -167,6 +186,6 @@ def make_cpu_load(engine: Engine, threads: int, kernels: str, seconds: int) -> t
     except ValueError as error:
         raise EngineError(str(error)) from error
     hint = "; stress-ng is on PATH (--engine stress-ng)" if exe else ""
-    return PythonCpuLoad(threads, names), [
+    return PythonCpuLoad(threads, names, seconds), [
         f"engine: python workers{hint}, {threads} processes, kernels {','.join(names)}"
     ]
