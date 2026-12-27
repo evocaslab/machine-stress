@@ -105,6 +105,7 @@ class PythonCpuLoad:
     """One process per thread, each cycling the integer, float and memory kernels."""
 
     name = "cpu"
+    error: str | None = None
 
     def __init__(self, threads: int, kernels: tuple[str, ...], seconds: int) -> None:
         self.threads, self.kernels = threads, kernels
@@ -145,6 +146,7 @@ class StressNgLoad:
     """The stress-ng binary: matrix products on every thread plus two memory workers."""
 
     name = "cpu"
+    error: str | None = None
 
     def __init__(self, exe: str, threads: int, seconds: int) -> None:
         self.cmd = [

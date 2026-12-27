@@ -66,13 +66,28 @@ def _on_term(_signum: int, _frame: FrameType | None) -> None:
     raise StopRequestedError
 
 
-def run_loads(plan: RunPlan, common: Common, sampler: Sampler) -> Outcome:
+def _stop_reason(reading: Sample, plan: RunPlan, limits: Limits) -> str | None:
+    """Return why the run must stop now (a limit hit, a load gone), None when it may go on."""
+    if (why := over_limit(reading, plan.mode, limits)) is not None:
+        return why
+    dead = next((ld for ld in plan.loads if not ld.alive()), None)
+    if dead is None:
+        return None
+    if dead.error:
+        typer.echo(dead.error, err=True)
+    return f"{dead.name} load ended early"
+
+
+def run_loads(plan: RunPlan, common: Common, sampler: Sampler, run_id: str) -> Outcome:
     """Measure the idle baseline, run the loads for the plan's seconds, stop them in every case."""
     idle, busy = Accumulator(), Accumulator()
     kept: list[Sample] = []
     started = time.monotonic()
     stopped_by, code = "completed", EXIT_OK
     _ = signal.signal(signal.SIGTERM, _on_term)
+    if signal.getsignal(signal.SIGHUP) != signal.SIG_IGN:  # a closed terminal, but never under nohup
+        _ = signal.signal(signal.SIGHUP, _on_term)
+    machine = store.machine_id()
     try:
         for _ in range(BASELINE_S):
             time.sleep(1)
@@ -87,14 +102,11 @@ def run_loads(plan: RunPlan, common: Common, sampler: Sampler) -> Outcome:
             reading = sampler.sample()
             busy.add(reading)
             kept.append(reading)
+            _ = store.append(common.state.samples, [store.sample_record(reading, machine=machine, run_id=run_id)])
             if tick % PROGRESS_EVERY_S == 0:
                 typer.echo(f"  {tick:>4}s  {short(reading)}", err=True)
-            if (why := over_limit(reading, plan.mode, common.limits)) is not None:
+            if (why := _stop_reason(reading, plan, common.limits)) is not None:
                 stopped_by, code = why, EXIT_STOPPED
-                break
-            dead = next((ld for ld in plan.loads if not ld.alive()), None)
-            if dead is not None:
-                stopped_by, code = f"{dead.name} load ended early", EXIT_STOPPED
                 break
     except (KeyboardInterrupt, StopRequestedError):
         stopped_by, code = "interrupted", EXIT_INTERRUPTED
@@ -126,16 +138,6 @@ def run_record(plan: RunPlan, common: Common, outcome: Outcome, run_id: str) -> 
     )
 
 
-def save(plan: RunPlan, common: Common, outcome: Outcome) -> str:
-    """Write the run and its readings under the state directory; return the run id."""
-    run_id = uuid.uuid4().hex[:12]
-    machine = store.machine_id()
-    samples = [store.sample_record(s, machine=machine, run_id=run_id) for s in outcome.kept]
-    _ = store.append(common.state.samples, samples)
-    _ = store.append(common.state.runs, [run_record(plan, common, outcome, run_id)])
-    return run_id
-
-
 def execute(plan: RunPlan, common: Common) -> int:
     """Lock, preflight, run, print the table, record; return the exit code."""
     try:
@@ -164,9 +166,12 @@ def _locked(plan: RunPlan, common: Common) -> int:
         f"GPU {common.limits.gpu_c:.0f} C",
         err=True,
     )
-    outcome = run_loads(plan, common, sampler)
+    run_id = uuid.uuid4().hex[:12]
+    outcome = run_loads(plan, common, sampler, run_id)
+    # recorded before it is printed: after a closed terminal the print fails
+    if outcome.kept:
+        _ = store.append(common.state.runs, [run_record(plan, common, outcome, run_id)])
     typer.echo(report(plan.mode, outcome.seconds, outcome.stopped_by, outcome.idle, outcome.busy))
     if outcome.kept:
-        run_id = save(plan, common, outcome)
         typer.echo(f"recorded run {run_id} in {common.state.root}")
     return outcome.exit_code
