@@ -1,0 +1,101 @@
+import multiprocessing
+import os
+import time
+from pathlib import Path
+
+import pytest
+from machine_stress.engines import cpu, gpu
+from machine_stress.engines.base import EngineError
+from machine_stress.engines.cpu import Lease, PythonCpuLoad, cpu_worker
+from machine_stress.engines.gpu import DockerLoad, OllamaLoad, make_gpu_load
+
+LONG_S = 3600.0
+
+
+@pytest.fixture
+def cool_worker(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep a worker that runs inside the test from renicing it, and from filling big buffers."""
+
+    def keep(_step: int) -> int:
+        return 0
+
+    monkeypatch.setattr(os, "nice", keep)
+    monkeypatch.setattr(cpu, "WORKER_MEM_MIB", 1)
+
+
+@pytest.mark.usefixtures("cool_worker")
+def test_a_worker_stops_when_its_parent_is_gone() -> None:
+    never = multiprocessing.get_context("spawn").Event()
+    gone = Lease(parent=-1, until=time.monotonic() + LONG_S)
+    cpu_worker(never, 0, (), gone)  # returns: a worker that ignores its parent would hang here
+    assert not never.is_set()
+
+
+@pytest.mark.usefixtures("cool_worker")
+def test_a_worker_stops_when_its_time_is_up() -> None:
+    never = multiprocessing.get_context("spawn").Event()
+    cpu_worker(never, 0, (), Lease(parent=os.getppid(), until=time.monotonic() + 0.05))
+    assert not never.is_set()
+
+
+def test_a_lease_holds_while_the_parent_lives_and_time_is_left() -> None:
+    event = multiprocessing.get_context("spawn").Event()
+    lease = Lease(parent=os.getppid(), until=time.monotonic() + LONG_S)
+    assert not lease.over(event)
+    event.set()
+    assert lease.over(event)
+
+
+@pytest.fixture
+def docker(tmp_path: Path) -> Path:
+    """A `docker` that logs its calls, knows the image `here` only, and whose `run` never gets to a container."""
+    exe = tmp_path / "docker"
+    _ = exe.write_text(
+        "#!/bin/sh\n"
+        f'echo "$1" >> {tmp_path}/calls\n'
+        'case "$1" in\n'
+        "  run) exec sleep 60 ;;\n"
+        '  kill) echo "No such container" >&2; exit 1 ;;\n'
+        '  image) [ "$3" = here ] ;;\n'
+        "esac\n",
+    )
+    exe.chmod(0o755)
+    return exe
+
+
+def test_a_docker_client_that_never_started_its_container_is_killed(
+    docker: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(gpu, "JOIN_S", 0.2)
+    load = DockerLoad(str(docker), "here", 1)
+    load.start()
+    proc = load.proc
+    assert proc is not None
+    try:
+        assert load.alive()
+        load.stop()
+        assert not load.alive()  # a client left running would start the container after the tool has exited
+    finally:
+        proc.kill()
+        _ = proc.wait()
+    # The second kill: the daemon may have started the container while the client was being killed.
+    assert (docker.parent / "calls").read_text().split() == ["run", "kill", "kill"]
+
+
+def test_docker_never_pulls_during_a_run(docker: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PATH", f"{docker.parent}:/usr/bin:/bin")
+    load, _ = make_gpu_load("docker", "here", 1)
+    assert isinstance(load, DockerLoad)
+    assert "--pull=never" in load.cmd
+    with pytest.raises(EngineError, match="docker pull missing"):
+        _ = make_gpu_load("docker", "missing", 1)
+
+
+def test_an_ollama_load_that_never_started_can_be_stopped() -> None:
+    OllamaLoad("m").stop()  # Ctrl-C during the baseline stops loads that have not started
+
+
+def test_workers_outlive_the_planned_run() -> None:
+    # Without slack they would end first, and the run would report "ended early".
+    assert PythonCpuLoad(1, ("int",), 60).limit_s > 60
