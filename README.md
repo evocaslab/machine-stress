@@ -8,6 +8,12 @@
 A CPU and GPU stress test that measures power and temperature while it runs, as a small Typer CLI. Linux, Python 3.14.
 It also works as a plain sensor sampler (`sample`, `record`) with no load at all.
 
+<!-- dossier:readme-badges:start -->
+
+[![CI](https://github.com/evocaslab/machine-stress/actions/workflows/check.yml/badge.svg)](https://github.com/evocaslab/machine-stress/actions/workflows/check.yml) [![Release](https://img.shields.io/github/v/tag/evocaslab/machine-stress?sort=semver&label=release)](https://github.com/evocaslab/machine-stress/tags) [![License](https://img.shields.io/github/license/evocaslab/machine-stress)](https://github.com/evocaslab/machine-stress/blob/HEAD/LICENSE)
+
+<!-- dossier:readme-badges:end -->
+
 Status: beta (0.x, first tagged release v0.1.0; commands may still change). Why it is built and published this way:
 [decision records](docs/decisions/).
 
