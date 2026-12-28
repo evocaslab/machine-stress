@@ -10,7 +10,7 @@ It also works as a plain sensor sampler (`sample`, `record`) with no load at all
 
 <!-- dossier:readme-badges:start -->
 
-[![CI](https://github.com/evocaslab/machine-stress/actions/workflows/check.yml/badge.svg)](https://github.com/evocaslab/machine-stress/actions/workflows/check.yml) [![Release](https://img.shields.io/github/v/release/evocaslab/machine-stress)](https://github.com/evocaslab/machine-stress/releases/latest) [![License](https://img.shields.io/github/license/evocaslab/machine-stress)](https://github.com/evocaslab/machine-stress/blob/HEAD/LICENSE)
+[![CI](https://github.com/evocaslab/machine-stress/actions/workflows/check.yml/badge.svg)](https://github.com/evocaslab/machine-stress/actions/workflows/check.yml) [![Release](https://img.shields.io/github/v/tag/evocaslab/machine-stress?sort=semver&label=release)](https://github.com/evocaslab/machine-stress/tags) [![License](https://img.shields.io/github/license/evocaslab/machine-stress)](https://github.com/evocaslab/machine-stress/blob/HEAD/LICENSE)
 
 <!-- dossier:readme-badges:end -->
 
