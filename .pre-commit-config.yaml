@@ -98,6 +98,13 @@ repos:
     -   id: ruff-format
         # Run the formatter.
 
+-   repo: https://github.com/evocaslab/dossier
+    # The generated README blocks (dossier.yaml `readme:`) are current: `dossier readme --write`.
+    rev: c6aa9bea371e5265d5a2296a58b21d588061245a  # frozen: v0.8.1
+    hooks:
+    -   id: dossier
+        args: [readme-current]
+
 -   repo: local
     # Hooks with local scripts.
     hooks:
