@@ -15,7 +15,7 @@ It also works as a plain sensor sampler (`sample`, `record`) with no load at all
 <!-- dossier:readme-badges:end -->
 
 Status: beta (0.x, first tagged release v0.1.0; commands may still change). Why it is built and published this way:
-[decision records](docs/decisions/).
+[decision records](docs/decisions/). Other tools and when to pick one instead: [WHY.md](WHY.md).
 
 ## In plain words
 
