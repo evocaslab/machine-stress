@@ -8,6 +8,12 @@
 A CPU and GPU stress test that measures power and temperature while it runs, as a small Typer CLI. Linux, Python 3.14.
 It also works as a plain sensor sampler (`sample`, `record`) with no load at all.
 
+<!-- dossier:readme-badges:start -->
+
+[![CI](https://github.com/evocaslab/machine-stress/actions/workflows/check.yml/badge.svg)](https://github.com/evocaslab/machine-stress/actions/workflows/check.yml) [![Release](https://img.shields.io/github/v/tag/evocaslab/machine-stress?sort=semver&label=release)](https://github.com/evocaslab/machine-stress/tags) [![License](https://img.shields.io/github/license/evocaslab/machine-stress)](https://github.com/evocaslab/machine-stress/blob/HEAD/LICENSE)
+
+<!-- dossier:readme-badges:end -->
+
 Status: beta (0.x, first tagged release v0.1.0; commands may still change). Why it is built and published this way:
 [decision records](docs/decisions/).
 
@@ -87,7 +93,8 @@ run never downloads it.
 - A GPU run is refused when the GPU is already busy (load above 30 %): another job, often Ollama holding a model, would
   be disturbed. `--force` skips only this.
 - During a run the temperatures are checked every second; reaching a limit, or a load process dying, stops the run
-  (exit 3). Loads are stopped in every case, also on Ctrl-C and SIGTERM.
+  (exit 3). Loads are stopped in every case, also on Ctrl-C, SIGTERM and a closed terminal (SIGHUP, ignored under
+  `nohup`).
 - The built-in CPU workers also stop on their own when the tool itself is killed, and 10 s after the planned end.
 - One run at a time: a lock file `run.lock` (a kernel `flock`, released when the process dies) in the state directory. A
   second run is refused (exit 2) and names the pid that holds it.
@@ -138,21 +145,23 @@ them, so the shape is versioned (`schema_version: 1`; a field is added only with
  "unavailable": {"rapl.core.power_w": "permission denied: ..."}}
 ```
 
-`stopped_by` is `completed`, `interrupted`, `<sensor> <value> C >= limit <limit> C` or `<load> load ended early`.
+`stopped_by` is `completed`, `interrupted`, `CPU|GPU <value> C >= limit <limit> C`, `CPU|GPU temperature unreadable` or `<load> load ended early`.
 `energy_wh` is set only for power (`_w`) sources. The energy is that of the CPU package and the GPU board, not the
 power at the wall.
 
 ## What it records and how it stops a run
 
 Every second a run reads each source (CPU package power from RAPL, hwmon and GPU temperatures, GPU power, frequencies,
-GPU throttle reasons) and appends one line to `samples.jsonl`; when the run ends, for any reason, one line with the
-min/avg/max and energy per source goes to `runs.jsonl`. It stops the load on the first of: the time is up
-(`completed`), Ctrl-C or SIGTERM (`interrupted`), a temperature at or above its limit, or a load process that died.
-A temperature that cannot be read refuses the run before it starts. An illustrative `runs.jsonl` line of a run that a
-limit stopped after 41 s of a 60 s request (exit code 3, fields shortened):
+GPU throttle reasons). Each reading under load is appended to `samples.jsonl` as it is taken and synced to disk, so a
+machine that hangs or powers off keeps what was measured. When the run ends (completed, stopped or interrupted), it
+appends one line with the min/avg/max and energy per source to `runs.jsonl`. It stops the load on the first of: the
+time is up (`completed`), Ctrl-C, SIGTERM or a closed terminal (`interrupted`), a temperature at or above its limit,
+or a load that ended early (a process that died, or an Ollama error answer). A temperature that cannot be read refuses
+the run before it starts. An illustrative `runs.jsonl` line of a run that a limit stopped after 41 s of a 60 s request
+(exit code 3, fields shortened):
 
 ```json
-{"schema_version": 1, "run_id": "3f0c9a1d52be", "mode": "cpu", "seconds": 41.0, "stopped_by": "hwmon.k10temp.Tctl_c 90.4 C >= limit 90.0 C", "exit_code": 3, "cpu_limit_c": 90.0, "summary": {"hwmon.k10temp.Tctl_c": {"unit": "C", "samples": 41, "minimum": 48.1, "average": 81.7, "maximum": 90.4}}}
+{"schema_version": 1, "run_id": "3f0c9a1d52be", "mode": "cpu", "seconds": 41.0, "stopped_by": "CPU 90 C >= limit 90 C", "exit_code": 3, "cpu_limit_c": 90.0, "summary": {"hwmon.k10temp.Tctl_c": {"unit": "C", "samples": 41, "minimum": 48.1, "average": 81.7, "maximum": 90.4}}}
 ```
 
 ## CPU power needs a one-time maintainer step (RAPL)

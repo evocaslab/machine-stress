@@ -90,13 +90,20 @@ repos:
 
 -   repo: https://github.com/astral-sh/ruff-pre-commit
     # Ruff version.
-    rev: v0.17.7
+    rev: v0.17.8
     hooks:
     -   id: ruff-check
         # Run the linter.
         args: [--fix, --unsafe-fixes]
     -   id: ruff-format
         # Run the formatter.
+
+-   repo: https://github.com/evocaslab/dossier
+    # The generated README blocks (dossier.yaml `readme:`) are current: `dossier readme --write`.
+    rev: 1e760f1c8ee5cbb83e2d43258864e3ece9cb40d1  # frozen: v0.10.0
+    hooks:
+    -   id: dossier
+        args: [readme-current]
 
 -   repo: local
     # Hooks with local scripts.

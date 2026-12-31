@@ -66,6 +66,7 @@ class NoSuchModel:
 
     def __init__(self, *_args: object, **_kwargs: object) -> None:
         self.status: int = 404
+        self.reason: str = "Not Found"
 
     def request(self, *_args: object) -> None:
         pass

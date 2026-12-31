@@ -89,8 +89,9 @@ class OllamaLoad:
             response = conn.getresponse()
             if response.status != http.client.OK:
                 # an unknown model or a full GPU: asking again generates nothing and the run would look loaded
-                msg = f"HTTP {response.status}: {response.read(200).decode(errors='replace')}"
-                raise ValueError(msg)
+                detail = response.read(200).decode(errors="replace")
+                msg = f"HTTP {response.status} {response.reason} for model {self.model}: {detail}"
+                raise OSError(msg)
             while response.readline():
                 if self.halt.is_set():
                     return  # leaving the `with` closes the connection: Ollama cancels the generation
