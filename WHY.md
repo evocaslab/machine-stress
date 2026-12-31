@@ -29,8 +29,8 @@ Running `stress-ng` and `gpu-burn` side by side and watching `sensors` is enough
 
 Two parts are why `machine-stress` exists: it refuses to start and stops the load by temperature (a sensor it cannot
 read refuses the run, a busy GPU too), and one run of CPU and GPU together leaves one record in which an unreadable
-source has a reason instead of a zero. It was not found together in the tools above. `stress-ng` and `gpu-burn` can be
-its load engines (`--engine stress-ng`, `--backend docker`).
+source has a reason instead of a zero. No tool above was found to do all of this. `stress-ng` and `gpu-burn` can be its
+load engines (`--engine stress-ng`, `--backend docker`).
 
 ## What stays out
 
