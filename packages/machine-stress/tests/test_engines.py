@@ -1,6 +1,7 @@
 import multiprocessing
 import os
 import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
@@ -94,6 +95,23 @@ def test_docker_never_pulls_during_a_run(docker: Path, monkeypatch: pytest.Monke
 
 def test_an_ollama_load_that_never_started_can_be_stopped() -> None:
     OllamaLoad("m").stop()  # Ctrl-C during the baseline stops loads that have not started
+
+
+def test_an_ollama_error_answer_ends_the_load(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Retried without end, it would give a "completed" run with no load on the GPU.
+    with HTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler) as server:  # no handler method: every POST gets a 501
+        monkeypatch.setattr(gpu, "OLLAMA_PORT", server.server_port)
+        load = OllamaLoad("missing")
+        load.start()
+        try:
+            server.timeout = 5
+            server.handle_request()
+            load.thread.join(5)
+            assert not load.alive()
+            assert load.error is not None
+            assert "501" in load.error
+        finally:
+            load.halt.set()
 
 
 def test_workers_outlive_the_planned_run() -> None:

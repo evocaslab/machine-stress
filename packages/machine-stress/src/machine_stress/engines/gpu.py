@@ -87,6 +87,9 @@ class OllamaLoad:
         with contextlib.closing(conn):  # closing the connection makes Ollama cancel the generation
             conn.request("POST", "/api/generate", body, {"Content-Type": "application/json"})
             response = conn.getresponse()
+            if response.status != http.client.OK:  # such as 404 for a model that is not installed: no load would run
+                msg = f"HTTP {response.status} {response.reason} for model {self.model}"
+                raise OSError(msg)
             while response.readline():
                 if self.halt.is_set():
                     return  # leaving the `with` closes the connection: Ollama cancels the generation
