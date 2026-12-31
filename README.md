@@ -144,21 +144,21 @@ them, so the shape is versioned (`schema_version: 1`; a field is added only with
  "unavailable": {"rapl.core.power_w": "permission denied: ..."}}
 ```
 
-`stopped_by` is `completed`, `interrupted`, `<sensor> <value> C >= limit <limit> C` or `<load> load ended early`.
+`stopped_by` is `completed`, `interrupted`, `CPU|GPU <value> C >= limit <limit> C`, `CPU|GPU temperature unreadable` or `<load> load ended early`.
 `energy_wh` is set only for power (`_w`) sources. The energy is that of the CPU package and the GPU board, not the
 power at the wall.
 
 ## What it records and how it stops a run
 
 Every second a run reads each source (CPU package power from RAPL, hwmon and GPU temperatures, GPU power, frequencies,
-GPU throttle reasons) and appends one line to `samples.jsonl`; when the run ends, for any reason, one line with the
-min/avg/max and energy per source goes to `runs.jsonl`. It stops the load on the first of: the time is up
-(`completed`), Ctrl-C or SIGTERM (`interrupted`), a temperature at or above its limit, or a load process that died.
-A temperature that cannot be read refuses the run before it starts. An illustrative `runs.jsonl` line of a run that a
-limit stopped after 41 s of a 60 s request (exit code 3, fields shortened):
+GPU throttle reasons) in memory; when the run ends (completed, stopped, or interrupted by Ctrl-C or SIGTERM), it
+appends those readings to `samples.jsonl` and one line with the min/avg/max and energy per source to `runs.jsonl`. It
+stops the load on the first of: the time is up (`completed`), Ctrl-C or SIGTERM (`interrupted`), a temperature at or
+above its limit, or a load process that died. A temperature that cannot be read refuses the run before it starts. An
+illustrative `runs.jsonl` line of a run that a limit stopped after 41 s of a 60 s request (exit code 3, fields shortened):
 
 ```json
-{"schema_version": 1, "run_id": "3f0c9a1d52be", "mode": "cpu", "seconds": 41.0, "stopped_by": "hwmon.k10temp.Tctl_c 90.4 C >= limit 90.0 C", "exit_code": 3, "cpu_limit_c": 90.0, "summary": {"hwmon.k10temp.Tctl_c": {"unit": "C", "samples": 41, "minimum": 48.1, "average": 81.7, "maximum": 90.4}}}
+{"schema_version": 1, "run_id": "3f0c9a1d52be", "mode": "cpu", "seconds": 41.0, "stopped_by": "CPU 90 C >= limit 90 C", "exit_code": 3, "cpu_limit_c": 90.0, "summary": {"hwmon.k10temp.Tctl_c": {"unit": "C", "samples": 41, "minimum": 48.1, "average": 81.7, "maximum": 90.4}}}
 ```
 
 ## CPU power needs a one-time maintainer step (RAPL)
