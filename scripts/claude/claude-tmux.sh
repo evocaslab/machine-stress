@@ -11,6 +11,7 @@
 # it spawns new sessions (in auto mode) from claude.ai/code or the mobile app; args go to `claude remote-control`.
 # Machine id: $CLAUDE_MACHINE_ID, else the short hostname. Runs on Linux and macOS (bash 3.2).
 set -euo pipefail
+shopt -s inherit_errexit 2>/dev/null || true # bash 4.4+: set -e inside $(...) too
 
 # Lowercase letters, digits and dashes only: tmux rejects '.' and ':' in session names.
 slug() {

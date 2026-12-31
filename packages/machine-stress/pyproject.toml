@@ -4,19 +4,25 @@ name = "evocaslab-machine-stress"
 version = "0.1.0"
 description = "CPU and GPU stress test with power and temperature sampling"
 readme = "README.md"
+license = "MIT OR Apache-2.0"
+# Copies of the root files: a distribution only carries files from its own folder.
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.14.7"
 dependencies = [
     # The JSON-lines records (samples.jsonl, runs.jsonl) are pydantic models: the schema is the public contract
     "pydantic>=2.14.4",
     # CLI app framework
-    "typer>=0.29.3",
+    "typer>=0.29.5",
 ]
+
+[project.urls]
+Repository = "https://github.com/evocaslab/machine-stress"
 
 [project.scripts]
 machine-stress = "machine_stress.cli:main"
 
 [build-system]
-requires = ["uv_build>=0.13.5,<0.14.0"]
+requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]

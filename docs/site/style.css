@@ -86,6 +86,25 @@ footer ul {
   list-style: none;
 }
 
+button {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--code-bg);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+button[hidden] {
+  display: none;
+}
+
 main {
   padding-top: 1.5rem;
   padding-bottom: 2rem;

@@ -15,7 +15,7 @@ _GOOD: Final[str] = (
     "    classDef service fill:#D9EAF3,stroke:#0072B2,stroke-width:2px,color:#1B1F24\n"
     "    classDef store fill:#E0ECE0,stroke:#2E7D32,stroke-width:2px,color:#1B1F24\n"
     "    class a service\n    class b store\n"
-    f"{_FENCE}\n"
+    f"{_FENCE}\n\n## Context\n\n## Containers\n\n## Codemap\n\n## Invariants\n"
 )
 
 
@@ -67,6 +67,13 @@ def test_stub_may_say_not_yet_reviewed(tmp_path: Path) -> None:
 def test_review_date_over_placeholder_fails(tmp_path: Path) -> None:
     found = _problems(tmp_path, _GOOD + "\n- Placeholder: replace me.\n")
     assert any("placeholder" in p for p in found)
+
+
+def test_missing_section_is_reported(tmp_path: Path) -> None:
+    found = _problems(tmp_path, _GOOD.replace("## Codemap\n", "").replace("## Invariants\n", ""))
+    assert any("## Codemap" in p for p in found)
+    assert any("## Invariants" in p for p in found)
+    assert not any("## Context" in p for p in found)
 
 
 def test_thick_arrow_is_rejected(tmp_path: Path) -> None:

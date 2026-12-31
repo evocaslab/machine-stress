@@ -1,7 +1,33 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/generated/banner-dark.svg">
+  <img alt="machine-stress" src="brand/generated/banner.svg" width="96">
+</picture>
+
 # machine-stress
 
 A CPU and GPU stress test that measures power and temperature while it runs, as a small Typer CLI. Linux, Python 3.14.
 It also works as a plain sensor sampler (`sample`, `record`) with no load at all.
+
+<!-- dossier:readme-badges:start -->
+
+[![CI](https://github.com/evocaslab/machine-stress/actions/workflows/check.yml/badge.svg)](https://github.com/evocaslab/machine-stress/actions/workflows/check.yml) [![Release](https://img.shields.io/github/v/tag/evocaslab/machine-stress?sort=semver&label=release)](https://github.com/evocaslab/machine-stress/tags) [![License](https://img.shields.io/github/license/evocaslab/machine-stress)](https://github.com/evocaslab/machine-stress/blob/HEAD/LICENSE)
+
+<!-- dossier:readme-badges:end -->
+
+Status: beta (0.x, first tagged release v0.1.0; commands may still change). Why it is built and published this way:
+[decision records](docs/decisions/).
+
+## In plain words
+
+`machine-stress` safely puts a Linux computer's processor, memory, and graphics card under a controlled workload while
+watching temperatures, power draw, and GPU throttling. Before starting, it checks that temperature sensors are readable
+and cool enough, then reads them every second and stops the test automatically if anything gets too hot or stops
+working. You can also run it with no load at all to check live sensor readings or track energy use over time. It is
+built for anyone setting up or checking a Linux workstation or server—and for automated agents—who wants to verify
+cooling and stability before trusting the machine with heavy work.
+
+For example, running `uv run machine-stress cpu --seconds 30` pushes every CPU thread for 30 seconds, prints a table of
+minimum, average, and maximum power and temperature, and stops early if the CPU reaches 90 °C.
 
 ## Quick start
 
@@ -57,7 +83,8 @@ Exit codes: 0 completed, 2 refused (nothing started), 3 stopped by a limit or be
 Engines: the CPU load is built in (one process per thread cycling integer, float and memory kernels) or `stress-ng` when
 installed. The GPU load is, by default, long generations on a model [Ollama](https://ollama.com) already has (llama.cpp
 load: it stays below the card's power limit); `--backend docker --target IMAGE` runs a digest-pinned gpu-burn image in
-a hardened container (no network, read-only, all capabilities dropped).
+a hardened container (no network, read-only, all capabilities dropped). Pull the image first (`docker pull IMAGE`): a
+run never downloads it.
 
 ## Safety rules
 
@@ -67,6 +94,7 @@ a hardened container (no network, read-only, all capabilities dropped).
   be disturbed. `--force` skips only this.
 - During a run the temperatures are checked every second; reaching a limit, or a load process dying, stops the run
   (exit 3). Loads are stopped in every case, also on Ctrl-C and SIGTERM.
+- The built-in CPU workers also stop on their own when the tool itself is killed, and 10 s after the planned end.
 - One run at a time: a lock file `run.lock` (a kernel `flock`, released when the process dies) in the state directory. A
   second run is refused (exit 2) and names the pid that holds it.
 - The CPU temperature is the package sensor (`Tctl`, `Package id`) when there is one: a per-CCD or per-core sensor
@@ -160,6 +188,7 @@ just q-ommascan    # the public-profile security scan (needs ommascan and OMMASC
 
 Layout and boundaries: [ARCHITECTURE.md](ARCHITECTURE.md). Rules for agents: [AGENTS.md](AGENTS.md). Repo tooling, the
 backlog and chores: [docs/README.md](docs/README.md). This repo started from the HQ repo template.
+The name and marks: [brand book](docs/brand.md). What it is for: [user stories](docs/user-stories.md).
 
 ## License
 
