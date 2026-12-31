@@ -50,5 +50,6 @@ Opened on 2026-12-31:
   [PowerJoular](https://github.com/joular/powerjoular), their READMEs.
 - [DCGM Diagnostics](https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/dcgm-diagnostics.html).
 
-Found by searches of the web and of GitHub repositories for stress tests with power and temperature. Commercial tools
-were left out when their pages could not be read. Other tools may exist.
+The candidates came from web research and from GitHub repository searches for "stress test temperature limit cpu gpu cli" and
+"hardware burn-in cpu gpu power temperature json". Commercial tools were left out when their pages could not be read. Only pages that were opened are
+listed. Other tools may exist.
