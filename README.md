@@ -125,7 +125,7 @@ them, so the shape is versioned (`schema_version: 1`; a field is added only with
   `null` for `record`.
 - `sources`: one entry per source, keyed `<family>.<name>_<unit>` (`gpu0.power_w`, `gpu0.temp_c`, `gpu0.util_pct`,
   `gpu0.sm_mhz`, `hwmon.<chip>.<label>_c`, `rapl.<domain>.power_w`, `cpu.freq_mhz`, `battery.power_w`, ...). The unit
-  suffix is `w`, `c`, `pct` or `mhz`.
+  suffix is `w`, `c`, `pct`, `mhz` or `flag` (an unavailable whole family, such as `nvidia` or `rapl`, has no suffix).
 - A source that gave a number is `{"status": "ok", "value", "unit", "energy_j"}`; `energy_j` is the exact joules of a
   counter source (RAPL) over the interval since the previous line, else `null`.
 - A source that could not be read is `{"status": "unavailable", "reason": "..."}`. It is never a zero and never missing

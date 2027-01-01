@@ -13,7 +13,7 @@ Releases of machine-stress, newest first. Per-branch notes are in [docs/changelo
   starts after the run. Ctrl-C during the idle baseline no longer ends in a traceback with the Ollama backend.
 - The package carries its license files and metadata, and a release tag can publish it to PyPI (off by default).
 
-## 0.1.0 (2026-12-11)
+## [0.1.0] (2026-12-11)
 
 - First tagged release: `cpu`, `gpu`, `all`, `check`, `sample`, `watch`, `record`, `energy` and `rapl-help` commands.
 - Versioned JSON-lines output (`schema_version: 1`) for samples and runs.
