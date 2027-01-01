@@ -104,13 +104,23 @@ def summary_rows(rows: Iterable[Row]) -> dict[str, SummaryRow]:
 
 
 def append(path: Path, records: Iterable[SampleRecord | RunRecord]) -> int:
-    """Append the records as JSON lines (one object per line); return how many were written."""
+    """Append the records as JSON lines (one object per line), synced to disk; return how many were written.
+
+    Synced because a stress test is what hangs or powers off a weak machine: what was measured must survive it.
+    A line such a crash cut short is closed first, so the next record is not lost with it.
+    """
     lines = [record.model_dump_json() + "\n" for record in records]
     if not lines:
         return 0
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as handle:
-        _ = handle.write("".join(lines))
+    with path.open("a+b") as handle:
+        if handle.seek(0, os.SEEK_END):
+            _ = handle.seek(-1, os.SEEK_END)
+            if handle.read(1) != b"\n":
+                _ = handle.write(b"\n")
+        _ = handle.write("".join(lines).encode())
+        handle.flush()
+        os.fsync(handle.fileno())
     return len(lines)
 
 

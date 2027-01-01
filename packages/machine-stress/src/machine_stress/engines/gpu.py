@@ -87,6 +87,11 @@ class OllamaLoad:
         with contextlib.closing(conn):  # closing the connection makes Ollama cancel the generation
             conn.request("POST", "/api/generate", body, {"Content-Type": "application/json"})
             response = conn.getresponse()
+            if response.status != http.client.OK:
+                # an unknown model or a full GPU: asking again generates nothing and the run would look loaded
+                detail = response.read(200).decode(errors="replace")
+                msg = f"HTTP {response.status} {response.reason} for model {self.model}: {detail}"
+                raise OSError(msg)
             while response.readline():
                 if self.halt.is_set():
                     return  # leaving the `with` closes the connection: Ollama cancels the generation
@@ -119,6 +124,7 @@ class DockerLoad:
     """A GPU burn container: hardened flags, no network, killed by name on stop."""
 
     name = "gpu"
+    error: str | None = None
 
     def __init__(self, exe: str, image: str, seconds: int) -> None:
         self.exe = exe

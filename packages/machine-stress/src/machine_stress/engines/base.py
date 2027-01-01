@@ -11,6 +11,7 @@ class Load(Protocol):
     """A load generator the run loop starts, watches and stops."""
 
     name: str
+    error: str | None  # why it ended early, when it knows
 
     def start(self) -> None:
         """Start the load."""

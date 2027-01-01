@@ -1,6 +1,8 @@
 import multiprocessing
 import os
+import signal
 import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
@@ -34,7 +36,9 @@ def test_a_worker_stops_when_its_parent_is_gone() -> None:
 @pytest.mark.usefixtures("cool_worker")
 def test_a_worker_stops_when_its_time_is_up() -> None:
     never = multiprocessing.get_context("spawn").Event()
-    cpu_worker(never, 0, (), Lease(parent=os.getppid(), until=time.monotonic() + 0.05))
+    lease = Lease(parent=os.getppid(), until=time.monotonic() + 0.05)
+    cpu_worker(never, 0, (), lease)
+    assert time.monotonic() >= lease.until
     assert not never.is_set()
 
 
@@ -94,6 +98,44 @@ def test_docker_never_pulls_during_a_run(docker: Path, monkeypatch: pytest.Monke
 
 def test_an_ollama_load_that_never_started_can_be_stopped() -> None:
     OllamaLoad("m").stop()  # Ctrl-C during the baseline stops loads that have not started
+
+
+def test_an_ollama_error_answer_ends_the_load(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Retried without end, it would give a "completed" run with no load on the GPU.
+    with HTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler) as server:  # no handler method: every POST gets a 501
+        monkeypatch.setattr(gpu, "OLLAMA_PORT", server.server_port)
+        load = OllamaLoad("missing")
+        load.start()
+        try:
+            server.timeout = 5
+            server.handle_request()
+            load.thread.join(5)
+            assert not load.alive()
+            assert load.error is not None
+            assert "501" in load.error
+        finally:
+            load.halt.set()
+
+
+def test_a_stress_ng_that_ignores_sigterm_is_killed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    exe = tmp_path / "stress-ng"
+    _ = exe.write_text("#!/bin/sh\nexec sleep 30\n")
+    exe.chmod(0o755)
+    monkeypatch.setattr(cpu, "GRACE_S", 0.2)
+    load = cpu.StressNgLoad(str(exe), 1, 1)
+    before = signal.signal(signal.SIGTERM, signal.SIG_IGN)  # the child inherits it, with no start-up race
+    try:
+        load.start()
+    finally:
+        _ = signal.signal(signal.SIGTERM, before)
+    proc = load.proc
+    assert proc is not None
+    try:
+        load.stop()
+        assert proc.returncode == -signal.SIGKILL
+    finally:
+        proc.kill()
+        _ = proc.wait()
 
 
 def test_workers_outlive_the_planned_run() -> None:
