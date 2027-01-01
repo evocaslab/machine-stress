@@ -36,7 +36,9 @@ def test_a_worker_stops_when_its_parent_is_gone() -> None:
 @pytest.mark.usefixtures("cool_worker")
 def test_a_worker_stops_when_its_time_is_up() -> None:
     never = multiprocessing.get_context("spawn").Event()
-    cpu_worker(never, 0, (), Lease(parent=os.getppid(), until=time.monotonic() + 0.05))
+    lease = Lease(parent=os.getppid(), until=time.monotonic() + 0.05)
+    cpu_worker(never, 0, (), lease)
+    assert time.monotonic() >= lease.until
     assert not never.is_set()
 
 

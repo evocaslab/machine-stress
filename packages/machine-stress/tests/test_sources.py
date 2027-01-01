@@ -6,6 +6,7 @@ import pytest
 from machine_stress.counters import counter_delta, watts
 from machine_stress.model import Env, Sample
 from machine_stress.sampler import WARMUP, Sampler
+from machine_stress.sources import rapl
 from machine_stress.sources.hwmon import read_hwmon
 from machine_stress.sources.nvidia import number, parse_nvidia, read_nvidia, run_nvidia, throttle_names
 from machine_stress.sources.power_supply import on_battery, read_power_supply
@@ -64,19 +65,17 @@ def test_watts() -> None:
     assert watts(5, 0.0) is None
 
 
-def test_rapl_permission_denied_is_unavailable_with_hint(tmp_path: Path) -> None:
-    domain = tmp_path / "intel-rapl:0"
-    write(domain / "name", "package-0")
-    write(domain / "energy_uj", "100")
-    write(domain / "max_energy_range_uj", "1000")
-    domain.joinpath("energy_uj").chmod(0)
+def test_rapl_permission_denied_is_unavailable_with_hint(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    write(tmp_path / "intel-rapl:0" / "name", "package-0")
+
+    def denied(path: Path) -> int | None:
+        # Raised here, not by file modes, so that a root test run checks the same.
+        raise PermissionError(path)
+
+    monkeypatch.setattr(rapl, "read_int", denied)
     sample = blank()
-    try:
-        read_rapl(Env(powercap=tmp_path), sample)
-    finally:
-        domain.joinpath("energy_uj").chmod(0o600)
-    if "rapl.package-0.power_w" in sample.counters:  # running as root: the file is readable anyway
-        pytest.skip("the test user can read a mode 0 file")
+    read_rapl(Env(powercap=tmp_path), sample)
+    assert "rapl.package-0.power_w" not in sample.counters
     assert "permission denied" in sample.unavailable["rapl.package-0.power_w"]
     assert "rapl-help" in sample.unavailable["rapl.package-0.power_w"]
 
