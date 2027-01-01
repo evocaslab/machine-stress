@@ -80,6 +80,7 @@ def report(mode: str, seconds: float, stopped_by: str, idle: Accumulator, busy: 
     throttled = ", ".join(f"{g} {n} readings" for g, n in sorted(busy.throttled.items())) or "none"
     lines.append(f"throttle events (GPU, NVML reasons): {events}; readings throttled: {throttled}")
     energy = [r.energy_wh for r in rows if r.energy_wh is not None and r.key.startswith(("gpu", "rapl.package"))]
-    lines.append(f"energy of the CPU package and GPU board: {sum(energy):.3f} Wh (not the wall power)")
+    energy_text = f"{sum(energy):.3f} Wh (not the wall power)" if energy else "unavailable (no power readings)"
+    lines.append(f"energy of the CPU package and GPU board: {energy_text}")
     lines.extend(f"unavailable: {key}: {why}" for key, why in busy.missing().items())
     return "\n".join(lines)

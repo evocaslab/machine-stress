@@ -139,6 +139,17 @@ def record(
     typer.echo(f"recorded {written} lines into {state.samples} ({dropped} old ones dropped)")
 
 
+def _positive_gaps(times: list[float]) -> list[float]:
+    return sorted(b - a for a, b in itertools.pairwise(sorted(times)) if b > a)
+
+
+def _max_gap_s(gaps: list[float], record_times: list[float]) -> float:
+    medians: list[float] = [gaps[len(gaps) // 2]] if gaps else []
+    if record_gaps := _positive_gaps(record_times):
+        medians.append(record_gaps[len(record_gaps) // 2])
+    return max(STALE_GAP_FACTOR * max(medians, default=0.0), 1.0)
+
+
 @app.command()
 def energy(
     ctx: typer.Context,
@@ -161,8 +172,9 @@ def energy(
             cpu_points.append((at, cpu[1]))
         if gpus := gpu_values(values, "power_w"):
             gpu_points.append((at, sum(gpus)))
-    gaps = sorted(b - a for a, b in itertools.pairwise(times))
-    max_gap = max(STALE_GAP_FACTOR * gaps[len(gaps) // 2], 1.0)
+    gaps = _positive_gaps(times)
+    record_times = [at for at, rec in zip(times, records, strict=True) if rec.run_id is None]
+    max_gap = _max_gap_s(gaps, record_times)
     out: list[str] = []
     total = 0.0
     for name, points in (("cpu", cpu_points), ("gpu", gpu_points)):

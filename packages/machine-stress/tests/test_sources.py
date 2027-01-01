@@ -1,3 +1,5 @@
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -5,7 +7,7 @@ from machine_stress.counters import counter_delta, watts
 from machine_stress.model import Env, Sample
 from machine_stress.sampler import WARMUP, Sampler
 from machine_stress.sources.hwmon import read_hwmon
-from machine_stress.sources.nvidia import number, parse_nvidia, throttle_names
+from machine_stress.sources.nvidia import number, parse_nvidia, read_nvidia, run_nvidia, throttle_names
 from machine_stress.sources.power_supply import on_battery, read_power_supply
 from machine_stress.sources.rapl import read_rapl
 
@@ -148,3 +150,25 @@ def test_no_power_supply_is_unknown_not_false(tmp_path: Path) -> None:
     read_power_supply(Env(power_supply=tmp_path / "none"), sample)
     assert on_battery(sample) is None
     assert "power_supply" in sample.unavailable
+
+
+def test_run_nvidia_returns_none_on_timeout_oserror_and_nonzero_exit(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fake_which(_name: str) -> str:
+        return "/usr/bin/nvidia-smi"
+
+    def raise_timeout(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        raise subprocess.TimeoutExpired(cmd=["nvidia-smi"], timeout=10)
+
+    def raise_oserror(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        raise OSError
+
+    def fail_exit(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(args=["nvidia-smi"], returncode=1, stdout="", stderr="err")
+
+    monkeypatch.setattr(shutil, "which", fake_which)
+    for fake in (raise_timeout, raise_oserror, fail_exit):
+        monkeypatch.setattr(subprocess, "run", fake)
+        assert run_nvidia() is None
+        sample = blank()
+        read_nvidia(Env(), sample)
+        assert "nvidia" in sample.unavailable

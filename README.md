@@ -92,9 +92,9 @@ run never downloads it.
   be read is refused too (the limit could not be enforced). `--force` never skips this.
 - A GPU run is refused when the GPU is already busy (load above 30 %): another job, often Ollama holding a model, would
   be disturbed. `--force` skips only this.
-- During a run the temperatures are checked every second; reaching a limit, or a load process dying, stops the run
-  (exit 3). Loads are stopped in every case, also on Ctrl-C, SIGTERM and a closed terminal (SIGHUP, ignored under
-  `nohup`).
+- During a run the temperatures are checked every second; reaching a limit, or the load dying (more than half of the
+  built-in CPU workers, or the stress-ng/GPU load), stops the run (exit 3). Loads are stopped in every case, also on
+  Ctrl-C, SIGTERM and a closed terminal (SIGHUP, ignored under `nohup`).
 - The built-in CPU workers also stop on their own when the tool itself is killed, and 10 s after the planned end.
 - One run at a time: a lock file `run.lock` (a kernel `flock`, released when the process dies) in the state directory. A
   second run is refused (exit 2) and names the pid that holds it.
