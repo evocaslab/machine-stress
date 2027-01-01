@@ -1,5 +1,6 @@
 import multiprocessing
 import os
+import signal
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -112,6 +113,27 @@ def test_an_ollama_error_answer_ends_the_load(monkeypatch: pytest.MonkeyPatch) -
             assert "501" in load.error
         finally:
             load.halt.set()
+
+
+def test_a_stress_ng_that_ignores_sigterm_is_killed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    exe = tmp_path / "stress-ng"
+    _ = exe.write_text("#!/bin/sh\nexec sleep 30\n")
+    exe.chmod(0o755)
+    monkeypatch.setattr(cpu, "GRACE_S", 0.2)
+    load = cpu.StressNgLoad(str(exe), 1, 1)
+    before = signal.signal(signal.SIGTERM, signal.SIG_IGN)  # the child inherits it, with no start-up race
+    try:
+        load.start()
+    finally:
+        _ = signal.signal(signal.SIGTERM, before)
+    proc = load.proc
+    assert proc is not None
+    try:
+        load.stop()
+        assert proc.returncode == -signal.SIGKILL
+    finally:
+        proc.kill()
+        _ = proc.wait()
 
 
 def test_workers_outlive_the_planned_run() -> None:
