@@ -70,11 +70,14 @@ def test_wrong_group_is_reported(tmp_path: Path) -> None:
 
 
 def test_alias_does_not_count_and_old_alias_warns(tmp_path: Path) -> None:
-    justfile = "# remove after 2020-01-01\nalias q-test := q-check\n[group('quality')]\nq-check:\n    true\n"
+    justfile = "alias q-test := q-check\n[group('quality')]\nq-check:\n    true\n"
     repo = _repo(tmp_path, justfile, "q-check: quality\nq-test: quality\n")
+    # The dates are read from the module files.
+    _ = (repo / "just/old.just").write_text("# remove after 2020-01-01\nalias old := q-check\n", encoding="utf-8")
     result = _run(repo, "--offline")
     assert result.returncode == 1
     assert "missing core recipe `q-test`" in result.stderr
+    assert "warning: just/old.just:1: alias past its remove-after date 2020-01-01" in result.stderr
 
 
 def test_files_a_repo_is_meant_to_differ_in_are_not_drift(tmp_path: Path) -> None:
