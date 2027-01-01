@@ -31,7 +31,11 @@ minimum, average, and maximum power and temperature, and stops early if the CPU 
 
 ## Quick start
 
+It is not on PyPI: run it from a clone. You need `git` and [uv](https://docs.astral.sh/uv/), which also installs Python.
+
 ```bash
+git clone https://github.com/evocaslab/machine-stress
+cd machine-stress
 uv sync
 uv run machine-stress sample            # every sensor once; what cannot be read says why
 uv run machine-stress check all         # would a run be allowed now? starts nothing
@@ -50,9 +54,6 @@ the load is stopped and the partial run is still reported and recorded.
 - Safety: temperature limits that cannot be skipped, a busy-GPU refusal, one run at a time, loads always stopped.
 - Versioned JSON-lines output (`samples.jsonl`, `runs.jsonl`) that other tools read.
 
-## Roadmap
-
-Planned work lives in the HQ backlog (open items for `evocaslab/machine-stress`); nothing is promised for a date.
 Released versions are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Commands
@@ -189,8 +190,8 @@ just q-boundaries  # the layer rules of ARCHITECTURE.md (import-linter)
 just q-ommascan    # the public-profile security scan (needs ommascan and OMMASCAN_RULES)
 ```
 
-Layout and boundaries: [ARCHITECTURE.md](ARCHITECTURE.md). Rules for agents: [AGENTS.md](AGENTS.md). Repo tooling, the
-backlog and chores: [docs/README.md](docs/README.md). This repo started from the HQ repo template.
+Layout and boundaries: [ARCHITECTURE.md](ARCHITECTURE.md). Rules for agents: [AGENTS.md](AGENTS.md). Repo tooling and
+chores: [docs/README.md](docs/README.md).
 The name and marks: [brand book](docs/brand.md). What it is for: [user stories](docs/user-stories.md).
 
 ## License
