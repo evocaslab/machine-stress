@@ -1,8 +1,15 @@
+import time
+from pathlib import Path
+
 import pytest
+from machine_stress import store
+from machine_stress.cli import app
 from machine_stress.engines.cpu import parse_kernels
 from machine_stress.engines.gpu import Listing
 from machine_stress.model import Sample
+from machine_stress.report import report
 from machine_stress.stats import Accumulator, cpu_power, cpu_temp, integrate_wh
+from typer.testing import CliRunner
 
 
 def test_cpu_temp_prefers_the_package_sensor_over_a_ccd_spike() -> None:
@@ -68,3 +75,49 @@ def test_parse_kernels() -> None:
 def test_ollama_listing_parses_and_ignores_extra_fields() -> None:
     listing = Listing.model_validate_json('{"models":[{"name":"a:1b","size":5,"digest":"x"},{"name":"b"}]}')
     assert [(m.name, m.size) for m in listing.models] == [("a:1b", 5), ("b", 0)]
+
+
+def test_energy_keeps_record_intervals_when_mixed_with_a_stress_run(tmp_path: Path) -> None:
+    base = float(int(time.time()) - 1000)
+    records = [
+        store.sample_record(
+            Sample(at=base + i * 10.0, mono=i * 10.0, values={"rapl.package-0.power_w": 100.0}),
+            machine="box",
+            run_id=None,
+        )
+        for i in range(31)
+    ]
+    records.extend(
+        store.sample_record(
+            Sample(at=base + 400.0 + i, mono=400.0 + i, values={"rapl.package-0.power_w": 200.0}),
+            machine="box",
+            run_id="run1",
+        )
+        for i in range(60)
+    )
+    _ = store.append(store.StateDir(tmp_path).samples, records)
+
+    result = CliRunner().invoke(app, ["--state-dir", str(tmp_path), "energy", "--hours", "24"])
+
+    assert result.exit_code == 0
+    assert "cpu: 11.61 Wh from 91 readings" in result.output
+    assert "0.10 h covered" in result.output
+
+
+def test_report_marks_energy_unavailable_when_no_power_readings() -> None:
+    idle, busy = Accumulator(), Accumulator()
+    reading = Sample(at=1.0, mono=1.0, values={"hwmon.k10temp.Tctl_c": 65.0})
+    reading.unavailable["rapl.package-0.power_w"] = "permission denied"
+    busy.add(reading)
+
+    text = report("cpu", 10.0, "completed", idle, busy)
+
+    assert "energy of the CPU package and GPU board: unavailable (no power readings)" in text
+    assert "0.000 Wh" not in text
+
+    powered = Accumulator()
+    power_reading = Sample(at=1.0, mono=1.0, values={"rapl.package-0.power_w": 36.0})
+    power_reading.energy_j["rapl.package-0.power_w"] = 360.0
+    powered.add(power_reading)
+    powered_text = report("cpu", 10.0, "completed", idle, powered)
+    assert "energy of the CPU package and GPU board: 0.100 Wh (not the wall power)" in powered_text
