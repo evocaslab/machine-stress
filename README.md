@@ -88,7 +88,7 @@ run never downloads it.
 
 ## Safety rules
 
-- Before any load: both temperatures are read; at or above the limit the run is refused, and a temperature that cannot
+- Before any load: the temperature of each part to be loaded (CPU, GPU, both for `all`) is read; at or above the limit the run is refused, and a temperature that cannot
   be read is refused too (the limit could not be enforced). `--force` never skips this.
 - A GPU run is refused when the GPU is already busy (load above 30 %): another job, often Ollama holding a model, would
   be disturbed. `--force` skips only this.
