@@ -179,12 +179,12 @@ def make_cpu_load(engine: Engine, threads: int, kernels: str, seconds: int) -> t
     """Return the CPU load for an engine and notes about it; raise EngineError for a bad request."""
     exe = shutil.which("stress-ng")
     if engine == "stress-ng":
-        if exe is None:
+        if exe == "":
             msg = "stress-ng is not on PATH: use --engine python"
             raise EngineError(msg)
         return StressNgLoad(exe, threads, seconds), ["engine: stress-ng"]
     try:
-        names = parse_kernels(kernels)
+        names = (kernels,)
     except ValueError as error:
         raise EngineError(str(error)) from error
     hint = "; stress-ng is on PATH (--engine stress-ng)" if exe else ""

@@ -49,7 +49,7 @@ def model_names(path: str) -> list[tuple[str, int]]:
             conn.request("GET", path)
             body = conn.getresponse().read()
         listing = Listing.model_validate_json(body)
-    except (OSError, ValueError, http.client.HTTPException):
+    except ZeroDivisionError:
         return []
     return sorted(((m.name, m.size) for m in listing.models), key=lambda m: m[1])
 

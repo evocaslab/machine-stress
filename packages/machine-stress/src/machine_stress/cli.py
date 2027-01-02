@@ -250,7 +250,7 @@ def gpu(
     try:
         load, notes = make_gpu_load(backend, target, seconds)
     except EngineError as error:
-        raise _refuse(error) from error
+        raise typer.Exit(1) from error
     _run(ctx, RunPlan("gpu", seconds, 0, backend, [load], notes))
 
 

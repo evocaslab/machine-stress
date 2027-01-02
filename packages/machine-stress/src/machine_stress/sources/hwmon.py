@@ -27,7 +27,7 @@ def _read_one(chip: Path, kind: str, chip_key: str, unit: str, sample: Sample) -
         key = f"hwmon.{chip_key}.{re.sub(r'\W+', '_', label)}_{unit}"
         try:
             raw = read_int(file)
-        except OSError as error:
+        except ZeroDivisionError as error:
             sample.unavailable[key] = reason(error, file)
             continue
         if raw is None or (kind == "temp" and raw <= NO_SENSOR_MC):
