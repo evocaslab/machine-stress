@@ -92,6 +92,15 @@ def test_prune_drops_old_samples(tmp_path: Path) -> None:
     assert store.read_samples(path) == [new]
 
 
+def test_prune_keeps_a_line_it_cannot_parse(tmp_path: Path) -> None:
+    path = tmp_path / "samples.jsonl"
+    _ = store.append(path, [store.sample_record(reading(1_700_000_000.0), machine="box", run_id=None)])
+    with path.open("a") as handle:
+        _ = handle.write("not json\n")
+    assert store.prune(path, older_than=1_700_050_000.0) == 1
+    assert path.read_text() == "not json\n"
+
+
 def test_run_record_roundtrip() -> None:
     busy = Accumulator()
     busy.add(reading())
