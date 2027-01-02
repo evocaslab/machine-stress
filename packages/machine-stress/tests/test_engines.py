@@ -1,7 +1,6 @@
 import multiprocessing
 import os
 import signal
-import socket
 import threading
 import time
 from collections.abc import Iterator
@@ -204,9 +203,9 @@ def test_an_ollama_that_answers_bad_json_has_no_models(monkeypatch: pytest.Monke
 
 
 def test_an_unreachable_ollama_refuses_the_gpu_load(monkeypatch: pytest.MonkeyPatch) -> None:
-    with socket.socket() as bound:  # bound and never listening: every connection is refused
-        bound.bind(("127.0.0.1", 0))
-        monkeypatch.setattr(gpu, "OLLAMA_PORT", bound.getsockname()[1])
+    with HTTPServer(("127.0.0.1", 0), _NotJson, bind_and_activate=False) as bound:
+        bound.server_bind()  # bound and never listening: every connection is refused
+        monkeypatch.setattr(gpu, "OLLAMA_PORT", bound.server_port)
         assert gpu.model_names("/api/tags") == []
         with pytest.raises(EngineError, match="has no model"):
             _ = make_gpu_load("ollama", None, 1)
