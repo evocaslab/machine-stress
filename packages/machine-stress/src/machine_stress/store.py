@@ -149,7 +149,6 @@ def prune(path: Path, *, older_than: float) -> int:
         try:
             record = SampleRecord.model_validate_json(line)
         except ValidationError:
-            kept.append(line)
             continue
         if datetime.fromisoformat(record.at).timestamp() < older_than:
             dropped += 1
