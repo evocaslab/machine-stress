@@ -124,6 +124,17 @@ def test_hwmon_reads_temps_power_and_skips_unconnected_sensors(tmp_path: Path) -
     assert sample.values["hwmon.amdgpu.PPT_w"] == 12.0
 
 
+def test_hwmon_lists_a_failing_sensor_and_reads_the_others(tmp_path: Path) -> None:
+    chip = tmp_path / "hwmon0"
+    write(chip / "name", "k10temp")
+    (chip / "temp1_input").mkdir()  # reading a directory raises OSError, also for root
+    write(chip / "temp2_input", "41000")
+    sample = blank()
+    read_hwmon(Env(hwmon=tmp_path), sample)
+    assert "hwmon.k10temp.temp1_c" in sample.unavailable
+    assert sample.values["hwmon.k10temp.temp2_c"] == 41.0
+
+
 def test_hwmon_missing_is_unavailable(tmp_path: Path) -> None:
     sample = blank()
     read_hwmon(Env(hwmon=tmp_path / "none"), sample)

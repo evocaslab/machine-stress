@@ -1,6 +1,7 @@
 import multiprocessing
 import os
 import signal
+import socket
 import threading
 import time
 from collections.abc import Iterator
@@ -8,10 +9,12 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
+from machine_stress.cli import app
 from machine_stress.engines import cpu, gpu
 from machine_stress.engines.base import EngineError
-from machine_stress.engines.cpu import Lease, PythonCpuLoad, cpu_worker
+from machine_stress.engines.cpu import Lease, PythonCpuLoad, cpu_worker, make_cpu_load
 from machine_stress.engines.gpu import DockerLoad, OllamaLoad, make_gpu_load
+from typer.testing import CliRunner
 
 LONG_S = 3600.0
 
@@ -183,3 +186,44 @@ def test_a_stress_ng_that_ignores_sigterm_is_killed(tmp_path: Path, monkeypatch:
 def test_workers_outlive_the_planned_run() -> None:
     # Without slack they would end first, and the run would report "ended early".
     assert PythonCpuLoad(1, ("int",), 60).limit_s > 60
+
+
+class _NotJson(BaseHTTPRequestHandler):
+    def do_GET(self) -> None:
+        _ = self.wfile.write(b"HTTP/1.1 200 OK\r\nContent-Length: 4\r\n\r\nnope")
+
+
+def test_an_ollama_that_answers_bad_json_has_no_models(monkeypatch: pytest.MonkeyPatch) -> None:
+    with HTTPServer(("127.0.0.1", 0), _NotJson) as server:
+        monkeypatch.setattr(gpu, "OLLAMA_PORT", server.server_port)
+        server.timeout = 5
+        answering = threading.Thread(target=server.handle_request)
+        answering.start()
+        assert gpu.model_names("/api/tags") == []
+        answering.join(10)
+
+
+def test_an_unreachable_ollama_refuses_the_gpu_load(monkeypatch: pytest.MonkeyPatch) -> None:
+    with socket.socket() as bound:  # bound and never listening: every connection is refused
+        bound.bind(("127.0.0.1", 0))
+        monkeypatch.setattr(gpu, "OLLAMA_PORT", bound.getsockname()[1])
+        assert gpu.model_names("/api/tags") == []
+        with pytest.raises(EngineError, match="has no model"):
+            _ = make_gpu_load("ollama", None, 1)
+
+
+def test_stress_ng_not_installed_is_refused(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("PATH", str(tmp_path))
+    with pytest.raises(EngineError, match="stress-ng is not on PATH"):
+        _ = make_cpu_load("stress-ng", 1, "int", 1)
+
+
+def test_an_unknown_kernel_is_refused() -> None:
+    with pytest.raises(EngineError, match="got 'nope'"):
+        _ = make_cpu_load("python", 1, "nope", 1)
+
+
+def test_a_refused_gpu_command_exits_2_with_the_reason(tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["--state-dir", str(tmp_path), "gpu", "--backend", "docker"])
+    assert result.exit_code == 2
+    assert "needs --target" in result.output
