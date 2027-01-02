@@ -1,6 +1,8 @@
-# chore/public-standard
+# Changelog 2026-11
 
-## What changed
+## 2026-11-28: chore/public-standard
+
+### What changed
 
 - Ready for a public repo: LICENSE (MIT OR Apache-2.0), SECURITY.md, a brand kit (`brand/`, `docs/brand.md`), user
   stories, a decision record (fresh history, package name), `dossier.yaml` and an agent skill in
@@ -11,6 +13,6 @@
   and backlog entries.
 - The RAPL help names `"$USER"` instead of a user name; README examples use a neutral host name.
 
-## Tests
+### Tests
 
 Unchanged; `just q-check` in CI.
