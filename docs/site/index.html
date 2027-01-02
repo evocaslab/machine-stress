@@ -78,7 +78,8 @@ hwmon.nvme.Composite_c                           33.85 C
 nvidia                                       unavailable: nvidia-smi not found or failed
 rapl.package-0.power_w                       unavailable: permission denied: /sys/class/powercap/intel-rapl:0/energy_uj (`machine-stress rapl-help` shows the one-time fix)</code></pre>
 <p>A source that cannot be read says why; it is never shown as zero. On the same machine
-<code>machine-stress check all</code> refuses and starts nothing, because the GPU limit could not be enforced:</p>
+<code>machine-stress check all</code> refuses and starts nothing, because the GPU limit could not be enforced (after a
+status line, left out here):</p>
 <pre tabindex="0"><code>refused:
   no GPU temperature readable (nvidia-smi): the limit could not be enforced</code></pre>
 
