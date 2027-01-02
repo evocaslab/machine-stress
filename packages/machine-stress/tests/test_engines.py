@@ -1,7 +1,9 @@
 import multiprocessing
 import os
 import signal
+import threading
 import time
+from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -115,6 +117,46 @@ def test_an_ollama_error_answer_ends_the_load(monkeypatch: pytest.MonkeyPatch) -
             assert "501" in load.error
         finally:
             load.halt.set()
+
+
+class _TruncatedReply(BaseHTTPRequestHandler):
+    """An Ollama that dies in the middle of its answer."""
+
+    def do_GET(self) -> None:
+        _ = self.wfile.write(b'HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n{"models"')
+
+    def do_POST(self) -> None:
+        _ = self.rfile.read(int(self.headers["Content-Length"]))  # unread input would reset the connection
+        _ = self.wfile.write(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nff\r\n{")
+
+
+@pytest.fixture
+def truncating_ollama(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    with HTTPServer(("127.0.0.1", 0), _TruncatedReply) as server:
+        monkeypatch.setattr(gpu, "OLLAMA_PORT", server.server_port)
+        server.timeout = 5
+        answering = threading.Thread(target=server.handle_request)
+        answering.start()
+        yield
+        answering.join(10)
+
+
+@pytest.mark.usefixtures("truncating_ollama")
+def test_a_truncated_model_list_is_an_ollama_that_does_not_answer() -> None:
+    assert gpu.model_names("/api/tags") == []
+
+
+@pytest.mark.usefixtures("truncating_ollama")
+def test_a_truncated_generation_ends_the_load_with_its_reason() -> None:
+    load = OllamaLoad("m")
+    load.start()
+    try:
+        load.thread.join(5)
+        assert not load.alive()
+        assert load.error is not None
+        assert "IncompleteRead" in load.error
+    finally:
+        load.halt.set()
 
 
 def test_a_stress_ng_that_ignores_sigterm_is_killed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

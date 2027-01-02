@@ -49,7 +49,7 @@ def model_names(path: str) -> list[tuple[str, int]]:
             conn.request("GET", path)
             body = conn.getresponse().read()
         listing = Listing.model_validate_json(body)
-    except (OSError, ValueError):
+    except (OSError, ValueError, http.client.HTTPException):
         return []
     return sorted(((m.name, m.size) for m in listing.models), key=lambda m: m[1])
 
@@ -100,8 +100,8 @@ class OllamaLoad:
         while not self.halt.is_set():
             try:
                 self._once()
-            except (OSError, ValueError) as error:
-                self.error = f"ollama request failed: {error}"
+            except (OSError, ValueError, http.client.HTTPException) as error:
+                self.error = f"ollama request failed: {type(error).__name__}: {error}"
                 return
 
     def start(self) -> None:
